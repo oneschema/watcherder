@@ -1,7 +1,7 @@
-[![Crates.io page](https://badgen.net/crates/v/project-origins)](https://crates.io/crates/project-origins)
-[![API Docs](https://docs.rs/project-origins/badge.svg)][docs]
+[![Crates.io page](https://badgen.net/crates/v/watcherder-project-origins)](https://crates.io/crates/watcherder-project-origins)
+[![API Docs](https://docs.rs/watcherder-project-origins/badge.svg)][docs]
 [![Crate license: Apache 2.0](https://badgen.net/badge/license/Apache%202.0)][license]
-[![CI status](https://github.com/watchexec/watchexec/actions/workflows/check.yml/badge.svg)](https://github.com/watchexec/watchexec/actions/workflows/check.yml)
+[![CI status](https://github.com/oneschema/watcherder/actions/workflows/tests.yml/badge.svg)](https://github.com/oneschema/watcherder/actions/workflows/tests.yml)
 
 # Project origins
 
@@ -11,5 +11,5 @@ _Resolve project origins and kinds from a path._
 - Licensed under [Apache 2.0][license].
 - Status: maintained.
 
-[docs]: https://docs.rs/project-origins
+[docs]: https://docs.rs/watcherder-project-origins
 [license]: ../../LICENSE

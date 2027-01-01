@@ -4,16 +4,16 @@ use std::{
 	sync::Arc,
 };
 
-use ignore_files::VCS_DIR_NAMES;
 use miette::{IntoDiagnostic, Result};
 use tokio::io::{AsyncBufReadExt, BufReader};
 use tracing::{info, trace, trace_span};
-use watchexec::{error::RuntimeError, filter::Filterer};
-use watchexec_events::{
+use watcherder::{error::RuntimeError, filter::Filterer};
+use watcherder_events::{
 	filekind::{FileEventKind, ModifyKind},
 	Event, Priority, Tag,
 };
-use watchexec_filterer_globset::GlobsetFilterer;
+use watcherder_filterer_globset::GlobsetFilterer;
+use watcherder_ignore_files::VCS_DIR_NAMES;
 
 use crate::args::{filtering::FsEvent, Args};
 
@@ -24,13 +24,13 @@ mod syncval;
 
 /// A custom filterer that combines the library's Globset filterer and a switch for --no-meta
 #[derive(Debug)]
-pub struct WatchexecFilterer {
+pub struct WatcherderFilterer {
 	inner: GlobsetFilterer,
 	fs_events: Vec<FsEvent>,
 	progs: Option<progs::FilterProgs>,
 }
 
-impl Filterer for WatchexecFilterer {
+impl Filterer for WatcherderFilterer {
 	fn check_dir(&self, path: &Path) -> Result<bool, RuntimeError> {
 		self.inner.check_dir(path)
 	}
@@ -72,7 +72,7 @@ impl Filterer for WatchexecFilterer {
 	}
 }
 
-impl WatchexecFilterer {
+impl WatcherderFilterer {
 	/// Create a new filterer from the given arguments
 	pub async fn new(args: &Args) -> Result<Arc<Self>> {
 		let project_origin = args.filtering.project_origin.clone().unwrap();
@@ -90,7 +90,7 @@ impl WatchexecFilterer {
 		if !args.filtering.no_default_ignore {
 			ignores.extend([
 				(format!("**{MAIN_SEPARATOR}.DS_Store"), None),
-				(String::from("watchexec.*.log"), None),
+				(String::from("watcherder.*.log"), None),
 				(String::from("*.py[co]"), None),
 				(String::from("#*#"), None),
 				(String::from(".#*"), None),
@@ -192,7 +192,7 @@ async fn read_filter_file(path: &Path) -> Result<Vec<(String, Option<PathBuf>)>>
 #[cfg(test)]
 mod tests {
 	use super::*;
-	use watchexec_events::FileType;
+	use watcherder_events::FileType;
 
 	#[tokio::test]
 	async fn normalised_watch_root_whitelist_overrides_event_ignore() {
@@ -207,12 +207,12 @@ mod tests {
 			Vec::<(String, Option<PathBuf>)>::new(),
 			vec![(String::from("**/ignored"), None)],
 			vec![configured_root],
-			Vec::<ignore_files::IgnoreFile>::new(),
+			Vec::<watcherder_ignore_files::IgnoreFile>::new(),
 			Vec::<OsString>::new(),
 		)
 		.await
 		.unwrap();
-		let filterer = WatchexecFilterer {
+		let filterer = WatcherderFilterer {
 			inner,
 			fs_events: Vec::new(),
 			progs: None,

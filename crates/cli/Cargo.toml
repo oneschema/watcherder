@@ -1,25 +1,24 @@
 [package]
-name = "watchexec-cli"
+name = "watcherder-cli"
 version = "2.8.0"
 
 authors = ["Félix Saparelli <felix@passcod.name>", "Matt Green <mattgreenrocks@gmail.com>"]
 license = "Apache-2.0"
 description = "Executes commands in response to file modifications"
-keywords = ["watcher", "filesystem", "cli", "watchexec"]
+keywords = ["watcher", "filesystem", "cli", "watcherder"]
 categories = ["command-line-utilities"]
 
-documentation = "https://watchexec.github.io/docs/#watchexec"
-homepage = "https://watchexec.github.io"
-repository = "https://github.com/watchexec/watchexec"
+documentation = "https://github.com/oneschema/watcherder/blob/main/doc/watcherder.1.md"
+repository = "https://github.com/oneschema/watcherder"
 readme = "README.md"
 
 edition = "2021"
 
 # sets the default for the workspace
-default-run = "watchexec"
+default-run = "watcherder"
 
 [[bin]]
-name = "watchexec"
+name = "watcherder"
 path = "src/main.rs"
 
 [dependencies]
@@ -65,7 +64,7 @@ version = "0.22.0"
 features = ["log", "env_logger"]
 optional = true
 
-[dependencies.ignore-files]
+[dependencies.watcherder-ignore-files]
 version = "3.0.8"
 path = "../ignore-files"
 
@@ -77,24 +76,24 @@ features = ["fancy"]
 version = "0.1.1"
 optional = true
 
-[dependencies.project-origins]
+[dependencies.watcherder-project-origins]
 version = "1.4.4"
 path = "../project-origins"
 
-[dependencies.watchexec]
+[dependencies.watcherder]
 version = "8.4.4"
 path = "../lib"
 
-[dependencies.watchexec-events]
+[dependencies.watcherder-events]
 version = "6.1.3"
 path = "../events"
 features = ["serde"]
 
-[dependencies.watchexec-signals]
+[dependencies.watcherder-signals]
 version = "5.1.1"
 path = "../signals"
 
-[dependencies.watchexec-filterer-globset]
+[dependencies.watcherder-filterer-globset]
 version = "8.0.6"
 path = "../filterer/globset"
 
@@ -136,7 +135,7 @@ mimalloc = "0.1.39"
 [build-dependencies]
 embed-resource = "3.0.1"
 
-[build-dependencies.bosion]
+[build-dependencies.watcherder-bosion]
 version = "2.0.2"
 path = "../bosion"
 
@@ -161,8 +160,8 @@ pid1-withlog = ["pid1"]
 dev-console = ["dep:console-subscriber"]
 
 [package.metadata.binstall]
-pkg-url = "{ repo }/releases/download/v{ version }/watchexec-{ version }-{ target }.{ archive-format }"
-bin-dir = "watchexec-{ version }-{ target }/{ bin }{ binary-ext }"
+pkg-url = "{ repo }/releases/download/v{ version }/watcherder-{ version }-{ target }.{ archive-format }"
+bin-dir = "watcherder-{ version }-{ target }/{ bin }{ binary-ext }"
 pkg-fmt = "txz"
 
 [package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
@@ -178,26 +177,26 @@ section = "utility"
 depends = "libc6, libgcc-s1" # not needed for musl, but see below
 # conf-files = [] # look me up when config file lands
 assets = [
-	["../../target/release/watchexec", "usr/bin/watchexec", "755"],
-	["README.md", "usr/share/doc/watchexec/README", "644"],
-	["../../doc/watchexec.1.md", "usr/share/doc/watchexec/watchexec.1.md", "644"],
-	["../../doc/watchexec.1", "usr/share/man/man1/watchexec.1", "644"],
-	["../../completions/bash", "usr/share/bash-completion/completions/watchexec", "644"],
-	["../../completions/fish", "usr/share/fish/vendor_completions.d/watchexec.fish", "644"],
-	["../../completions/zsh", "usr/share/zsh/site-functions/_watchexec", "644"],
-	["../../doc/logo.svg", "usr/share/icons/hicolor/scalable/apps/watchexec.svg", "644"],
+	["../../target/release/watcherder", "usr/bin/watcherder", "755"],
+	["README.md", "usr/share/doc/watcherder/README", "644"],
+	["../../doc/watcherder.1.md", "usr/share/doc/watcherder/watcherder.1.md", "644"],
+	["../../doc/watcherder.1", "usr/share/man/man1/watcherder.1", "644"],
+	["../../completions/watcherder.bash", "usr/share/bash-completion/completions/watcherder", "644"],
+	["../../completions/watcherder.fish", "usr/share/fish/vendor_completions.d/watcherder.fish", "644"],
+	["../../completions/_watcherder", "usr/share/zsh/site-functions/_watcherder", "644"],
+	["../../doc/logo.svg", "usr/share/icons/hicolor/scalable/apps/watcherder.svg", "644"],
 ]
 
 [package.metadata.generate-rpm]
 assets = [
-	{ source = "../../target/release/watchexec", dest = "/usr/bin/watchexec", mode = "755" },
-	{ source = "README.md", dest = "/usr/share/doc/watchexec/README", mode = "644", doc = true },
-	{ source = "../../doc/watchexec.1.md", dest = "/usr/share/doc/watchexec/watchexec.1.md", mode = "644", doc = true },
-	{ source = "../../doc/watchexec.1", dest = "/usr/share/man/man1/watchexec.1", mode = "644" },
-	{ source = "../../completions/bash", dest = "/usr/share/bash-completion/completions/watchexec", mode = "644" },
-	{ source = "../../completions/fish", dest = "/usr/share/fish/vendor_completions.d/watchexec.fish", mode = "644" },
-	{ source = "../../completions/zsh", dest = "/usr/share/zsh/site-functions/_watchexec", mode = "644" },
-	{ source = "../../doc/logo.svg", dest = "/usr/share/icons/hicolor/scalable/apps/watchexec.svg", mode = "644" },
+	{ source = "../../target/release/watcherder", dest = "/usr/bin/watcherder", mode = "755" },
+	{ source = "README.md", dest = "/usr/share/doc/watcherder/README", mode = "644", doc = true },
+	{ source = "../../doc/watcherder.1.md", dest = "/usr/share/doc/watcherder/watcherder.1.md", mode = "644", doc = true },
+	{ source = "../../doc/watcherder.1", dest = "/usr/share/man/man1/watcherder.1", mode = "644" },
+	{ source = "../../completions/watcherder.bash", dest = "/usr/share/bash-completion/completions/watcherder", mode = "644" },
+	{ source = "../../completions/watcherder.fish", dest = "/usr/share/fish/vendor_completions.d/watcherder.fish", mode = "644" },
+	{ source = "../../completions/_watcherder", dest = "/usr/share/zsh/site-functions/_watcherder", mode = "644" },
+	{ source = "../../doc/logo.svg", dest = "/usr/share/icons/hicolor/scalable/apps/watcherder.svg", mode = "644" },
 	# set conf = true for config file when that lands
 ]
 

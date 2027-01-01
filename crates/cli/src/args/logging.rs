@@ -20,8 +20,8 @@ pub struct LoggingArgs {
 	///
 	/// You may want to use with '--log-file' to avoid polluting your terminal.
 	///
-	/// Setting $WATCHEXEC_LOG also works, and takes precedence, but is not recommended. However, using
-	/// $WATCHEXEC_LOG is the only way to get logs from before these options are parsed.
+	/// Setting $WATCHERDER_LOG also works, and takes precedence, but is not recommended. However, using
+	/// $WATCHERDER_LOG is the only way to get logs from before these options are parsed.
 	#[arg(
 		long,
 		short,
@@ -39,11 +39,11 @@ pub struct LoggingArgs {
 	/// level was not already specified, this will set it to '-vvv'.
 	///
 	/// If a path is not provided, the default is the working directory. Note that with
-	/// '--ignore-nothing', the write events to the log will likely get picked up by Watchexec,
+	/// '--ignore-nothing', the write events to the log will likely get picked up by Watcherder,
 	/// causing a loop; prefer setting a path outside of the watched directory.
 	///
 	/// If the path provided is a directory, a file will be created in that directory. The file name
-	/// will be the current date and time, in the format 'watchexec.YYYY-MM-DDTHH-MM-SSZ.log'.
+	/// will be the current date and time, in the format 'watcherder.YYYY-MM-DDTHH-MM-SSZ.log'.
 	#[arg(
 		long,
 		help_heading = OPTSET_DEBUGGING,
@@ -83,16 +83,16 @@ pub fn preargs() -> bool {
 		}
 	}
 
-	if !log_on && var("WATCHEXEC_LOG").is_ok() {
+	if !log_on && var("WATCHERDER_LOG").is_ok() {
 		let subscriber =
-			FmtSubscriber::builder().with_env_filter(EnvFilter::from_env("WATCHEXEC_LOG"));
+			FmtSubscriber::builder().with_env_filter(EnvFilter::from_env("WATCHERDER_LOG"));
 		match subscriber.try_init() {
 			Ok(()) => {
-				warn!(WATCHEXEC_LOG=%var("WATCHEXEC_LOG").unwrap(), "logging configured from WATCHEXEC_LOG");
+				warn!(WATCHERDER_LOG=%var("WATCHERDER_LOG").unwrap(), "logging configured from WATCHERDER_LOG");
 				log_on = true;
 			}
 			Err(e) => {
-				eprintln!("Failed to initialise logging with WATCHEXEC_LOG, falling back\n{e}");
+				eprintln!("Failed to initialise logging with WATCHERDER_LOG, falling back\n{e}");
 			}
 		}
 	}
@@ -122,7 +122,7 @@ pub async fn postargs(args: &LoggingArgs) -> Result<Option<WorkerGuard>> {
 			(
 				file.to_owned(),
 				PathBuf::from(format!(
-					"watchexec.{}.log",
+					"watcherder.{}.log",
 					chrono::Utc::now().format("%Y-%m-%dT%H-%M-%SZ")
 				)),
 			)
@@ -172,7 +172,7 @@ mod tests {
 
 	fn logging_args(extra: &[&str]) -> LoggingArgs {
 		crate::args::Args::parse_from(
-			std::iter::once("watchexec")
+			std::iter::once("watcherder")
 				.chain(extra.iter().copied())
 				.chain(std::iter::once("true")),
 		)

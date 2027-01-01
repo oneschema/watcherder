@@ -6,8 +6,8 @@ use std::{
 
 use gander::{Changes, FileKind, Gander, OnFresh, Query, RelPath, RemovalReason, Subscription};
 use miette::{miette, IntoDiagnostic, Result, WrapErr};
-use watchexec::{WatchedPath, Watchexec};
-use watchexec_events::{
+use watcherder::{WatchedPath, Watcherder};
+use watcherder_events::{
 	filekind::{FileEventKind, ModifyKind, RemoveKind},
 	Event, FileType, Priority, Source, Tag,
 };
@@ -58,7 +58,7 @@ fn watch_root(paths: &[WatchedPath]) -> Result<&Path> {
 pub async fn forward(
 	root: PathBuf,
 	mut subscription: Subscription,
-	wx: Arc<Watchexec>,
+	wx: Arc<Watcherder>,
 ) -> Result<()> {
 	loop {
 		let result = subscription
@@ -79,7 +79,7 @@ fn delta_events(root: &Path, changes: Changes) -> Result<impl Iterator<Item = Ev
 			root.display()
 		));
 	};
-	// Direct child changes can also change root metadata. Watchexec whitelists
+	// Direct child changes can also change root metadata. Watcherder whitelists
 	// the root itself, so forwarding both would bypass filters on the child.
 	let changed = changed
 		.into_iter()

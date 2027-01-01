@@ -1,26 +1,26 @@
-# watchexec-events
+# watcherder-events
 
-_Watchexec's event types._
+_Watcherder's event types._
 
 - **[API documentation][docs]**.
 - Licensed under [Apache 2.0][license] or [MIT](https://passcod.mit-license.org).
 - Status: maintained.
 
-[docs]: https://docs.rs/watchexec-events
+[docs]: https://docs.rs/watcherder-events
 [license]: ../../LICENSE
 
-Fundamentally, events in watchexec have three purposes:
+Fundamentally, events in watcherder have three purposes:
 
 1. To trigger the launch, restart, or other interruption of a process;
 2. To be filtered upon according to whatever set of criteria is desired;
 3. To carry information about what caused the event, which may be provided to the process.
 
-Outside of Watchexec, this library is particularly useful if you're building a tool that runs under
+Outside of Watcherder, this library is particularly useful if you're building a tool that runs under
 it, and want to easily read its events (with `--emit-events-to=json-file` and `--emit-events-to=json-stdio`).
 
 ```rust ,no_run
 use std::io::{stdin, Result};
-use watchexec_events::Event;
+use watcherder_events::Event;
 
 fn main() -> Result<()> {
     for line in stdin().lines() {

@@ -2,8 +2,8 @@
 
 set -euo pipefail
 
-export WATCHEXEC_BIN=$(realpath ${WATCHEXEC_BIN:-$(which watchexec)})
-export TEST_SOCKETFD_BIN=$(realpath ${TEST_SOCKETFD_BIN:-$(which test-socketfd)})
+export WATCHERDER_BIN=$(realpath ${WATCHERDER_BIN:-$(which watcherder)})
+export TEST_SOCKETFD_BIN=$(realpath ${TEST_SOCKETFD_BIN:-$(which watcherder-test-socketfd)})
 
 export TEST_PLATFORM="${1:-linux}"
 

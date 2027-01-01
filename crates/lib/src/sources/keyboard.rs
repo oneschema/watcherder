@@ -9,7 +9,7 @@ use tokio::{
 	sync::{mpsc, oneshot},
 };
 use tracing::trace;
-use watchexec_events::{Event, KeyCode, Keyboard, Modifiers, Priority, Source, Tag};
+use watcherder_events::{Event, KeyCode, Keyboard, Modifiers, Priority, Source, Tag};
 
 use crate::{
 	error::{CriticalError, RuntimeError},

@@ -13,10 +13,10 @@ use nix::sys::signal::Signal as NixSignal;
 
 /// A notification (signals or Windows control events) sent to a process.
 ///
-/// This signal type in Watchexec is used for any of:
+/// This signal type in Watcherder is used for any of:
 /// - signals sent to the main process by some external actor,
 /// - signals received from a sub process by the main process,
-/// - signals sent to a sub process by Watchexec.
+/// - signals sent to a sub process by Watcherder.
 ///
 /// On Windows, only some signals are supported, as described. Others will be ignored.
 ///
@@ -125,7 +125,7 @@ pub enum Signal {
 	/// ```
 	/// # #[cfg(unix)]
 	/// # {
-	/// use watchexec_signals::Signal;
+	/// use watcherder_signals::Signal;
 	/// use nix::sys::signal::Signal as NixSignal;
 	/// assert_eq!(Signal::Custom(6), Signal::from(NixSignal::SIGABRT as i32));
 	/// # }
@@ -137,7 +137,7 @@ pub enum Signal {
 	/// ```
 	/// # #[cfg(unix)]
 	/// # {
-	/// use watchexec_signals::Signal;
+	/// use watcherder_signals::Signal;
 	/// use nix::sys::signal::Signal as NixSignal;
 	/// assert_eq!(Signal::Custom(6), Signal::from_nix(NixSignal::SIGABRT));
 	/// # }
@@ -232,7 +232,7 @@ impl Signal {
 	/// falls back to a hardcoded approximation instead of looking up signal tables (via [`nix`]).
 	///
 	/// ```
-	/// # use watchexec_signals::Signal;
+	/// # use watcherder_signals::Signal;
 	/// assert_eq!(Signal::Hangup, Signal::from_unix_str("hup").unwrap());
 	/// assert_eq!(Signal::Interrupt, Signal::from_unix_str("SIGINT").unwrap());
 	/// assert_eq!(Signal::ForceStop, Signal::from_unix_str("Kill").unwrap());
@@ -294,7 +294,7 @@ impl Signal {
 	/// - `STOP`, `FORCE-STOP` for a forced stop. This is also mapped to `KILL` and `SIGKILL`.
 	///
 	/// ```
-	/// # use watchexec_signals::Signal;
+	/// # use watcherder_signals::Signal;
 	/// assert_eq!(Signal::Hangup, Signal::from_windows_str("ctrl+close").unwrap());
 	/// assert_eq!(Signal::Interrupt, Signal::from_windows_str("C").unwrap());
 	/// assert_eq!(Signal::ForceStop, Signal::from_windows_str("Stop").unwrap());

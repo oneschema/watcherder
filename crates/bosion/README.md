@@ -6,7 +6,7 @@ _Gather build information for verbose versions flags._
 - Licensed under [Apache 2.0][license] or [MIT](https://passcod.mit-license.org).
 - Status: maintained.
 
-[docs]: https://docs.rs/bosion
+[docs]: https://docs.rs/watcherder-bosion
 [license]: ../../LICENSE
 
 ## Quick start
@@ -15,14 +15,14 @@ In your `Cargo.toml`:
 
 ```toml
 [build-dependencies]
-bosion = "2.0.0"
+watcherder-bosion = "2.0.0"
 ```
 
 In your `build.rs`:
 
 ```rust ,no_run
 fn main() {
-    bosion::gather();
+    watcherder_bosion::gather();
 }
 ```
 
@@ -62,21 +62,21 @@ Generating a struct with public visibility:
 
 ```rust ,no_run
 // build.rs
-bosion::gather_pub();
+watcherder_bosion::gather_pub();
 ```
 
 Customising the output file and struct names:
 
 ```rust ,no_run
 // build.rs
-bosion::gather_to("buildinfo.rs", "Build", /* public? */ false);
+watcherder_bosion::gather_to("buildinfo.rs", "Build", /* public? */ false);
 ```
 
 Outputting build-time environment variables instead of source:
 
 ```rust ,ignore
 // build.rs
-bosion::gather_to_env();
+watcherder_bosion::gather_to_env();
 
 // src/main.rs
 fn main() {
@@ -95,7 +95,7 @@ Custom env prefix:
 
 ```rust ,no_run
 // build.rs
-bosion::gather_to_env_with_prefix("MYAPP_");
+watcherder_bosion::gather_to_env_with_prefix("MYAPP_");
 ```
 
 ## Features
@@ -123,7 +123,7 @@ git, or from source without git (like a tarball), on a variety of platforms. Its
 The [examples](./examples) directory contains a practical and runnable [clap-based example](./examples/clap/), as well
 as several other crates which are actually used for integration testing.
 
-Here is the output for the Watchexec CLI:
+Here is an example from upstream Watchexec:
 
 ```plain
 watchexec 1.21.1 (5026793 2023-03-05)

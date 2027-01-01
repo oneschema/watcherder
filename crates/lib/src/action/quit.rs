@@ -1,7 +1,7 @@
 use std::time::Duration;
-use watchexec_signals::Signal;
+use watcherder_signals::Signal;
 
-/// How the Watchexec instance should quit.
+/// How the Watcherder instance should quit.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum QuitManner {
 	/// Kill all processes and drop all jobs, then quit.

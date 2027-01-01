@@ -15,7 +15,7 @@
 use std::path::{Path, PathBuf};
 
 use normalize_path::NormalizePath;
-use project_origins::ProjectType;
+use watcherder_project_origins::ProjectType;
 
 #[doc(inline)]
 pub use discover::*;

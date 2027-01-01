@@ -6,8 +6,8 @@ use tokio::{
 	task::{block_in_place, spawn_blocking},
 };
 use tracing::{error, trace, warn};
-use watchexec::error::RuntimeError;
-use watchexec_events::Event;
+use watcherder::error::RuntimeError;
+use watcherder_events::Event;
 
 use crate::args::Args;
 

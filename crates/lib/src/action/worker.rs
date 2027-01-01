@@ -8,8 +8,8 @@ use std::{
 use async_priority_channel as priority;
 use tokio::{sync::mpsc, time::timeout};
 use tracing::{debug, trace};
-use watchexec_events::{Event, Priority};
-use watchexec_supervisor::job::Job;
+use watcherder_events::{Event, Priority};
+use watcherder_supervisor::job::Job;
 
 use super::{handler::Handler, quit::QuitManner};
 use crate::{
@@ -21,7 +21,7 @@ use crate::{
 	Config,
 };
 
-/// The main worker of a Watchexec process.
+/// The main worker of a Watcherder process.
 ///
 /// This is the main loop of the process. It receives events from the event channel, filters them,
 /// debounces them, obtains the desired outcome of an actioned event, calls the appropriate handlers

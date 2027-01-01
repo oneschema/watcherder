@@ -8,7 +8,7 @@ pr_name = "release{% if package and version %}: {{ package }} v{{ version }}{% e
 semver_check = true
 
 [[package]]
-name = "watchexec-cli"
+name = "watcherder-cli"
 changelog_update = false
 git_release_enable = true
 git_release_name = "CLI v{{ version }}"
@@ -16,7 +16,7 @@ git_tag_name = "v{{ version }}"
 semver_check = false
 
 [[package]]
-name = "test-socketfd"
+name = "watcherder-test-socketfd"
 publish = false
 release = false
 

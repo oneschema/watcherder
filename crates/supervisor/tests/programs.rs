@@ -7,7 +7,7 @@ use std::{
 };
 use std::{sync::Arc, time::Duration};
 
-use watchexec_supervisor::{
+use watcherder_supervisor::{
 	command::{Command, Program, Shell, SpawnOptions},
 	job::{start_job, Job},
 	Signal,
@@ -243,7 +243,7 @@ async fn restart_with_signal_waits_for_the_actual_command_to_exit() {
 		.expect("system time")
 		.as_nanos();
 	let script = std::env::temp_dir().join(format!(
-		"watchexec-test-trap-{}-{unique}.sh",
+		"watcherder-test-trap-{}-{unique}.sh",
 		std::process::id()
 	));
 	let ready = script.with_extension("ready");

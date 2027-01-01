@@ -5,8 +5,8 @@ use std::sync::Arc;
 use async_priority_channel as priority;
 use tokio::{select, sync::mpsc};
 use tracing::{debug, trace};
-use watchexec_events::{Event, Priority, Source, Tag};
-use watchexec_signals::Signal;
+use watcherder_events::{Event, Priority, Source, Tag};
+use watcherder_signals::Signal;
 
 use crate::{
 	error::{CriticalError, RuntimeError},
@@ -25,7 +25,7 @@ use crate::{
 /// ```no_run
 /// use tokio::sync::mpsc;
 /// use async_priority_channel as priority;
-/// use watchexec::sources::signal::worker;
+/// use watcherder::sources::signal::worker;
 ///
 /// #[tokio::main]
 /// async fn main() -> Result<(), Box<dyn std::error::Error>> {

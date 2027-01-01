@@ -1,25 +1,25 @@
-//! Watchexec: a library for utilities and programs which respond to (file, signal, etc) events
+//! Watcherder: a library for utilities and programs which respond to (file, signal, etc) events
 //! primarily by launching or managing other programs.
 //!
-//! Also see the CLI tool: <https://github.com/watchexec/watchexec>
+//! Also see the CLI tool: <https://github.com/oneschema/watcherder>
 //!
 //! This library is powered by [Tokio](https://tokio.rs).
 //!
-//! The main way to use this crate involves constructing a [`Watchexec`] around a [`Config`], then
-//! running it. Handlers (defined in [`Config`]) are used to hook into Watchexec at various points.
-//! The config can be changed at any time with the `config` field on your [`Watchexec`] instance.
+//! The main way to use this crate involves constructing a [`Watcherder`] around a [`Config`], then
+//! running it. Handlers (defined in [`Config`]) are used to hook into Watcherder at various points.
+//! The config can be changed at any time with the `config` field on your [`Watcherder`] instance.
 //!
 //! It's recommended to use the [miette] erroring library in applications, but all errors implement
 //! [`std::error::Error`] so your favourite error handling library can of course be used.
 //!
 //! ```no_run
 //! use miette::{IntoDiagnostic, Result};
-//! use watchexec_signals::Signal;
-//! use watchexec::Watchexec;
+//! use watcherder_signals::Signal;
+//! use watcherder::Watcherder;
 //!
 //! #[tokio::main]
 //! async fn main() -> Result<()> {
-//!     let wx = Watchexec::new(|mut action| {
+//!     let wx = Watcherder::new(|mut action| {
 //!         // print any events
 //!         for event in action.events.iter() {
 //!             eprintln!("EVENT: {event:?}");
@@ -53,8 +53,10 @@
 //! Instead, make use of the [`Config::on_error()`] method to define a handler for errors
 //! occurring at runtime that are _meant_ for you to handle (by printing out or otherwise).
 
-#![doc(html_favicon_url = "https://watchexec.github.io/logo:watchexec.svg")]
-#![doc(html_logo_url = "https://watchexec.github.io/logo:watchexec.svg")]
+#![doc(
+	html_favicon_url = "https://raw.githubusercontent.com/oneschema/watcherder/main/doc/logo.svg"
+)]
+#![doc(html_logo_url = "https://raw.githubusercontent.com/oneschema/watcherder/main/doc/logo.svg")]
 #![warn(clippy::unwrap_used, missing_docs)]
 #![cfg_attr(not(test), warn(unused_crate_dependencies))]
 #![deny(rust_2018_idioms)]
@@ -73,19 +75,19 @@ pub mod config;
 mod id;
 mod late_join_set;
 mod watched_path;
-mod watchexec;
+mod watcherder;
 
 #[doc(inline)]
 pub use crate::{
 	id::Id,
 	watched_path::WatchedPath,
-	watchexec::{ErrorHook, Watchexec},
+	watcherder::{ErrorHook, Watcherder},
 };
 
 #[doc(no_inline)]
 pub use crate::config::Config;
 #[doc(no_inline)]
-pub use watchexec_supervisor::{command, job};
+pub use watcherder_supervisor::{command, job};
 
 #[cfg(debug_assertions)]
 #[doc(hidden)]

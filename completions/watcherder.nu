@@ -1,49 +1,54 @@
 module completions {
 
-  def "nu-complete watchexec completions" [] {
+  def "nu-complete watcherder completions" [] {
     [ "bash" "elvish" "fish" "nu" "powershell" "zsh" ]
   }
 
-  def "nu-complete watchexec wrap_process" [] {
+  def "nu-complete watcherder backend" [] {
+    [ "notify" "watchgoose" ]
+  }
+
+  def "nu-complete watcherder wrap_process" [] {
     [ "auto" "group" "session" "none" ]
   }
 
-  def "nu-complete watchexec on_busy_update" [] {
+  def "nu-complete watcherder on_busy_update" [] {
     [ "queue" "do-nothing" "restart" "signal" ]
   }
 
-  def "nu-complete watchexec emit_events_to" [] {
+  def "nu-complete watcherder emit_events_to" [] {
     [ "environment" "stdio" "file" "json-stdio" "json-file" "none" ]
   }
 
-  def "nu-complete watchexec filter_fs_events" [] {
+  def "nu-complete watcherder filter_fs_events" [] {
     [ "access" "create" "remove" "rename" "modify" "metadata" ]
   }
 
-  def "nu-complete watchexec screen_clear" [] {
+  def "nu-complete watcherder screen_clear" [] {
     [ "clear" "reset" ]
   }
 
-  def "nu-complete watchexec notify" [] {
+  def "nu-complete watcherder notify" [] {
     [ "both" "start" "end" ]
   }
 
-  def "nu-complete watchexec color" [] {
+  def "nu-complete watcherder color" [] {
     [ "auto" "always" "never" ]
   }
 
   # Execute commands when watched files change
-  export extern watchexec [
+  export extern watcherder [
     --manual                  # Show the manual page
-    --completions: string@"nu-complete watchexec completions" # Generate a shell completions script
+    --completions: string@"nu-complete watcherder completions" # Generate a shell completions script
     --only-emit-events        # Only emit events to stdout, run no commands
-    -1                        # Testing only: exit Watchexec after the first run and return the command's exit code
+    -1                        # Testing only: exit Watcherder after the first run and return the command's exit code
+    --backend: string@"nu-complete watcherder backend" # Filesystem event backend (WatchGoose requires a running daemon)
     --shell: string           # Use a different shell
     -n                        # Shorthand for '--shell=none'
     --no-environment          # Deprecated shorthand for '--emit-events=none'
     --env(-E): string         # Add env vars to the command
     --no-process-group        # Don't use a process group
-    --wrap-process: string@"nu-complete watchexec wrap_process" # Configure how the process is wrapped
+    --wrap-process: string@"nu-complete watcherder wrap_process" # Configure how the process is wrapped
     --stop-signal: string     # Signal to send to stop the command
     --stop-timeout: string    # Time to wait for the command to exit gracefully
     --timeout: string         # Kill the command if it runs longer than this duration
@@ -51,7 +56,7 @@ module completions {
     --workdir: directory      # Set the working directory
     --socket: string          # Provide a socket to the command
     --quote(-Q)               # Set whether or not to quote the command symbols when passing them to the shell
-    --on-busy-update(-o): string@"nu-complete watchexec on_busy_update" # What to do when receiving events while the command is running
+    --on-busy-update(-o): string@"nu-complete watcherder on_busy_update" # What to do when receiving events while the command is running
     --restart(-r)             # Restart the process if it's still running
     --signal(-s): string      # Send a signal to the process when it's still running
     --map-signal: string      # Translate signals from the OS to signals to send to the command
@@ -61,7 +66,7 @@ module completions {
     --exit-on-error           # Exit when the command has an error
     --postpone(-p)            # Wait until first change before running command
     --poll: string            # Poll for filesystem changes
-    --emit-events-to: string@"nu-complete watchexec emit_events_to" # Configure event emission
+    --emit-events-to: string@"nu-complete watcherder emit_events_to" # Configure event emission
     --watch(-w): path         # Watch a specific file or directory
     --watch-non-recursive(-W): path # Watch a specific directory, non-recursively
     --watch-file(-F): path    # Watch files and directories from a file
@@ -78,15 +83,15 @@ module completions {
     --filter-prog(-j): string # Filter programs
     --ignore(-i): string      # Filename patterns to filter out
     --ignore-file: path       # Files to load ignores from
-    --fs-events: string@"nu-complete watchexec filter_fs_events" # Filesystem events to filter to
+    --fs-events: string@"nu-complete watcherder filter_fs_events" # Filesystem events to filter to
     --no-meta                 # Don't emit fs events for metadata changes
     --no-follow-symlinks      # Don't follow directory symlinks when watching
     --verbose(-v)             # Set diagnostic log level
     --log-file: path          # Write diagnostic logs to a file
     --print-events            # Print events that trigger actions
-    --clear(-c): string@"nu-complete watchexec screen_clear" # Clear screen before running command
-    --notify(-N): string@"nu-complete watchexec notify" # Alert when commands start and end
-    --color: string@"nu-complete watchexec color" # When to use terminal colours
+    --clear(-c): string@"nu-complete watcherder screen_clear" # Clear screen before running command
+    --notify(-N): string@"nu-complete watcherder notify" # Alert when commands start and end
+    --color: string@"nu-complete watcherder color" # When to use terminal colours
     --timings                 # Print how long the command took to run
     --quiet(-q)               # Don't print starting and stopping messages
     --bell                    # Ring the terminal bell on command completion

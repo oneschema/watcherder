@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: |
   If you use this software, please cite it using these metadata.
-title: "Watchexec: a tool to react to filesystem changes, and a crate ecosystem to power it"
+title: "Watcherder: a tool to react to filesystem changes, and a crate ecosystem to power it"
 
 version: "2.8.0"
 date-released: 2026-10-05
 
-repository-code: https://github.com/watchexec/watchexec
+repository-code: https://github.com/oneschema/watcherder
 license: Apache-2.0
 
 authors:

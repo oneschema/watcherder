@@ -16,14 +16,14 @@ use tokio::{
 	time::{timeout, Instant},
 };
 #[cfg(unix)]
-use watchexec::error::FsWatcherError;
-use watchexec::{
+use watcherder::error::FsWatcherError;
+use watcherder::{
 	error::{CriticalError, RuntimeError},
 	filter::Filterer,
 	sources::fs::{worker, Watcher},
 	Config, WatchedPath,
 };
-use watchexec_events::{Event, Priority, Tag};
+use watcherder_events::{Event, Priority, Tag};
 
 const TEST_TIMEOUT: Duration = Duration::from_secs(5);
 const QUIET_TIMEOUT: Duration = Duration::from_millis(300);
@@ -41,7 +41,7 @@ fn managed_watcher_cases() -> Vec<WatcherCase> {
 		watcher: Watcher::Poll(POLL_INTERVAL),
 	};
 
-	// These native backends support Watchexec-owned source filtering. FSEvents
+	// These native backends support Watcherder-owned source filtering. FSEvents
 	// retains broad recursive registrations and filters the accepted tree logically;
 	// the other native backends use independent non-recursive registrations.
 	#[cfg(any(
@@ -403,7 +403,7 @@ fn event_is_non_name_modify(event: &Event) -> bool {
 
 fn make_tempdir(case: WatcherCase, test: &str) -> TempDir {
 	tempfile::Builder::new()
-		.prefix(&format!("watchexec-fs-{test}-{}-", case.name))
+		.prefix(&format!("watcherder-fs-{test}-{}-", case.name))
 		.tempdir()
 		.unwrap_or_else(|error| panic!("failed to create temporary directory: {error}"))
 }

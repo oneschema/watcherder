@@ -195,7 +195,7 @@ fn mode_satisfies(actual: RecursiveMode, requested: RecursiveMode) -> bool {
 		)
 }
 
-/// Watchexec-owned recursive registration state.
+/// Watcherder-owned recursive registration state.
 ///
 /// Logical paths retain per-root ownership while physical registrations are
 /// shared by canonical identity. All backend mutations happen from `step`.
@@ -2543,7 +2543,7 @@ mod tests {
 	};
 
 	use notify::{ErrorKind, EventKind};
-	use watchexec_events::{Event, Priority};
+	use watcherder_events::{Event, Priority};
 
 	use super::*;
 

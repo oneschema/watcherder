@@ -2,7 +2,7 @@
 //!
 //! # Recursive source filtering
 //!
-//! Watchexec does its own recursive traversal, using non-recursive watches on supported backends
+//! Watcherder does its own recursive traversal, using non-recursive watches on supported backends
 //! and filtering the watch tree from the [`Filterer`] implementation.
 //!
 //! Watched paths are themselves never filtered.
@@ -14,7 +14,7 @@
 //! `FSEvents` has no option to watch non-recursively, but also watches an entire tree directly, so
 //! we don't try to do source subtree filtering; filtering is covered at event-level.
 //!
-//! If Notify recommends Kqueue, Watchexec uses Poll instead.
+//! If Notify recommends Kqueue, Watcherder uses Poll instead.
 
 mod backend;
 mod recursor;
@@ -39,7 +39,7 @@ use notify::{
 };
 use tokio::sync::mpsc;
 use tracing::{debug, trace};
-use watchexec_events::{Event, FileType, Priority, Source, Tag};
+use watcherder_events::{Event, FileType, Priority, Source, Tag};
 
 use crate::{
 	error::{CriticalError, FsWatcherError, RuntimeError},
@@ -67,7 +67,7 @@ pub enum Watcher {
 	/// For platforms Notify supports, that's a [native implementation][notify::RecommendedWatcher],
 	/// for others it's polling with a default interval.
 	///
-	/// If Notify recommends Kqueue, Watchexec uses Poll instead.
+	/// If Notify recommends Kqueue, Watcherder uses Poll instead.
 	#[default]
 	Native,
 
@@ -627,7 +627,7 @@ fn deliver_errors_before_critical(
 /// ```no_run
 /// use async_priority_channel as priority;
 /// use tokio::sync::mpsc;
-/// use watchexec::{Config, sources::fs::worker};
+/// use watcherder::{Config, sources::fs::worker};
 ///
 /// #[tokio::main]
 /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -908,7 +908,7 @@ fn process_event(
 		metadata: event_metadata,
 	};
 
-	trace!(?event, "processed notify event into watchexec event");
+	trace!(?event, "processed notify event into watcherder event");
 	match n_events.try_send(event, Priority::Normal) {
 		Ok(()) => {}
 		Err(priority::TrySendError::Full(_)) => {
@@ -951,7 +951,7 @@ mod tests {
 		sync::{atomic::Ordering, Arc},
 	};
 	use tokio::sync::mpsc;
-	use watchexec_events::{FileType, Priority};
+	use watcherder_events::{FileType, Priority};
 
 	// Regression test for issue #920: when the bounded event channel is full,
 	// `process_event` used to propagate `RuntimeError::EventChannelTrySend`,
@@ -1056,7 +1056,7 @@ mod tests {
 
 	#[test]
 	fn process_event_drops_when_channel_full() {
-		let (ev_s, _ev_r) = priority::bounded::<watchexec_events::Event, Priority>(1);
+		let (ev_s, _ev_r) = priority::bounded::<watcherder_events::Event, Priority>(1);
 		let nev = Ok(notify::Event::new(EventKind::Any));
 
 		assert!(process_event(nev, super::Watcher::default(), &ev_s).is_ok());
@@ -1072,8 +1072,8 @@ mod tests {
 	#[test]
 	fn process_event_infers_file_type_of_removed_path_from_kind(
 	) -> Result<(), Box<dyn std::error::Error>> {
-		let (ev_s, ev_r) = priority::bounded::<watchexec_events::Event, Priority>(2);
-		let removed = PathBuf::from("/nonexistent/watchexec-test/removed-dir");
+		let (ev_s, ev_r) = priority::bounded::<watcherder_events::Event, Priority>(2);
+		let removed = PathBuf::from("/nonexistent/watcherder-test/removed-dir");
 
 		let nev =
 			Ok(notify::Event::new(EventKind::Remove(RemoveKind::Folder)).add_path(removed.clone()));
@@ -1082,7 +1082,7 @@ mod tests {
 		let nev = Ok(notify::Event::new(EventKind::Remove(RemoveKind::File)).add_path(removed));
 		process_event(nev, super::Watcher::default(), &ev_s)?;
 
-		let file_type = |event: &watchexec_events::Event| {
+		let file_type = |event: &watcherder_events::Event| {
 			event
 				.paths()
 				.next()
@@ -1099,7 +1099,7 @@ mod tests {
 
 	#[test]
 	fn process_event_propagates_when_channel_closed() {
-		let (ev_s, ev_r) = priority::bounded::<watchexec_events::Event, Priority>(1);
+		let (ev_s, ev_r) = priority::bounded::<watcherder_events::Event, Priority>(1);
 		drop(ev_r);
 
 		let nev = Ok(notify::Event::new(EventKind::Any));

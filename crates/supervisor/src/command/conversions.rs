@@ -116,11 +116,11 @@ fn pass_program_args_quoted(
 	// and waiting on it, when it's safe to do so (see `shell_command_is_execable`).
 	//
 	// Without this, the shell (e.g. `sh -c "the-command"`) is the direct child process that
-	// watchexec spawns and waits on, and the actual command is the shell's own child. A shell
-	// invoked this way has no signal handlers of its own, so when watchexec sends a graceful
+	// watcherder spawns and waits on, and the actual command is the shell's own child. A shell
+	// invoked this way has no signal handlers of its own, so when watcherder sends a graceful
 	// stop signal to the process group (e.g. for `--restart`), the shell is killed immediately
 	// while the real command - which may have its own signal handler to shut down gracefully -
-	// keeps running as an orphan in the same group. watchexec only waits on the shell, so it
+	// keeps running as an orphan in the same group. watcherder only waits on the shell, so it
 	// concludes the command has exited and starts a new one right away, even though the old
 	// command is still alive. See https://github.com/watchexec/watchexec/issues/960.
 	if cfg!(unix) && shell_command_is_execable(command_str) {

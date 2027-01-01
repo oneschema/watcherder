@@ -1,7 +1,7 @@
 use std::env::args;
 
 use miette::{IntoDiagnostic, Result};
-use project_origins::origins;
+use watcherder_project_origins::origins;
 
 // Run with: `cargo run --example find-origins [PATH]`
 #[tokio::main]

@@ -1,4 +1,4 @@
-# Watchexec CLI
+# Watcherder CLI
 
 A simple standalone tool that watches a path and runs a command whenever it detects modifications.
 
@@ -24,16 +24,16 @@ Example use cases:
 * Does not require a language runtime
 * With `--emit-events-to=environment`, sets the following environment variables in the process:
 
-    `$WATCHEXEC_COMMON_PATH` is set to the longest common path of all of the below variables, and so should be prepended to each path to obtain the full/real path.
+    `$WATCHERDER_COMMON_PATH` is set to the longest common path of all of the below variables, and so should be prepended to each path to obtain the full/real path.
 
     | Variable name | Event kind |
     |---|---|
-    | `$WATCHEXEC_CREATED_PATH` | files/folders were created |
-    | `$WATCHEXEC_REMOVED_PATH` | files/folders were removed |
-    | `$WATCHEXEC_RENAMED_PATH` | files/folders were renamed |
-    | `$WATCHEXEC_WRITTEN_PATH` | files/folders were modified |
-    | `$WATCHEXEC_META_CHANGED_PATH` | files/folders' metadata were modified |
-    | `$WATCHEXEC_OTHERWISE_CHANGED_PATH` | every other kind of event |
+    | `$WATCHERDER_CREATED_PATH` | files/folders were created |
+    | `$WATCHERDER_REMOVED_PATH` | files/folders were removed |
+    | `$WATCHERDER_RENAMED_PATH` | files/folders were renamed |
+    | `$WATCHERDER_WRITTEN_PATH` | files/folders were modified |
+    | `$WATCHERDER_META_CHANGED_PATH` | files/folders' metadata were modified |
+    | `$WATCHERDER_OTHERWISE_CHANGED_PATH` | every other kind of event |
 
     These variables may contain multiple paths: these are separated by the platform's path separator, as with the `PATH` system environment variable. On Unix that is `:`, and on Windows `;`. Within each variable, paths are deduplicated and sorted in binary order (i.e. neither Unicode nor locale aware).
 
@@ -49,74 +49,74 @@ Example use cases:
 
 Watch all JavaScript, CSS and HTML files in the current directory and all subdirectories for changes, running `make` when a change is detected:
 
-    $ watchexec --exts js,css,html make
+    $ watcherder --exts js,css,html make
 
 Call `make test` when any file changes in this directory/subdirectory, except for everything below `target`:
 
-    $ watchexec -i "target/**" make test
+    $ watcherder -i "target/**" make test
 
 Call `ls -la` when any file changes in this directory/subdirectory:
 
-    $ watchexec -- ls -la
+    $ watcherder -- ls -la
 
 Call/restart `python server.py` when any Python file in the current directory (and all subdirectories) changes:
 
-    $ watchexec -e py -r python server.py
+    $ watcherder -e py -r python server.py
 
 Call/restart `my_server` when any file in the current directory (and all subdirectories) changes, sending `SIGKILL` to stop the command:
 
-    $ watchexec -r --stop-signal SIGKILL my_server
+    $ watcherder -r --stop-signal SIGKILL my_server
 
 Send a SIGHUP to the command upon changes (Note: using `-n` here we're executing `my_server` directly, instead of wrapping it in a shell:
 
-    $ watchexec -n --signal SIGHUP my_server
+    $ watcherder -n --signal SIGHUP my_server
 
 Run `make` when any file changes, using the `.gitignore` file in the current directory to filter:
 
-    $ watchexec make
+    $ watcherder make
 
 Run `make` when any file in `lib` or `src` changes:
 
-    $ watchexec -w lib -w src make
+    $ watcherder -w lib -w src make
 
 Run `bundle install` when the `Gemfile` changes:
 
-    $ watchexec -w Gemfile bundle install
+    $ watcherder -w Gemfile bundle install
 
 Run two commands:
 
-    $ watchexec 'date; make'
+    $ watcherder 'date; make'
 
 Get desktop ("toast") notifications when the command starts and finishes:
 
-    $ watchexec -N go build
+    $ watcherder -N go build
 
 Only run when files are created:
 
-    $ watchexec --fs-events create -- s3 sync . s3://my-bucket
+    $ watcherder --fs-events create -- s3 sync . s3://my-bucket
 
-If you come from `entr`, note that the watchexec command is run in a shell by default. You can use `-n` or `--shell=none` to not do that:
+If you come from `entr`, note that the watcherder command is run in a shell by default. You can use `-n` or `--shell=none` to not do that:
 
-    $ watchexec -n -- echo ';' lorem ipsum
+    $ watcherder -n -- echo ';' lorem ipsum
 
 On Windows, you may prefer to use Powershell:
 
-    $ watchexec --shell=pwsh -- Test-Connection example.com
+    $ watcherder --shell=pwsh -- Test-Connection example.com
 
 You can eschew running commands entirely and get a stream of events to process on your own:
 
 ```console
-$ watchexec --emit-events-to=json-stdio --only-emit-events
+$ watcherder --emit-events-to=json-stdio --only-emit-events
 
-{"tags":[{"kind":"source","source":"filesystem"},{"kind":"fs","simple":"modify","full":"Modify(Data(Any))"},{"kind":"path","absolute":"/home/code/rust/watchexec/crates/cli/README.md","filetype":"file"}]}
-{"tags":[{"kind":"source","source":"filesystem"},{"kind":"fs","simple":"modify","full":"Modify(Data(Any))"},{"kind":"path","absolute":"/home/code/rust/watchexec/crates/lib/Cargo.toml","filetype":"file"}]}
-{"tags":[{"kind":"source","source":"filesystem"},{"kind":"fs","simple":"modify","full":"Modify(Data(Any))"},{"kind":"path","absolute":"/home/code/rust/watchexec/crates/cli/src/args.rs","filetype":"file"}]}
+{"tags":[{"kind":"source","source":"filesystem"},{"kind":"fs","simple":"modify","full":"Modify(Data(Any))"},{"kind":"path","absolute":"/home/code/rust/watcherder/crates/cli/README.md","filetype":"file"}]}
+{"tags":[{"kind":"source","source":"filesystem"},{"kind":"fs","simple":"modify","full":"Modify(Data(Any))"},{"kind":"path","absolute":"/home/code/rust/watcherder/crates/lib/Cargo.toml","filetype":"file"}]}
+{"tags":[{"kind":"source","source":"filesystem"},{"kind":"fs","simple":"modify","full":"Modify(Data(Any))"},{"kind":"path","absolute":"/home/code/rust/watcherder/crates/cli/src/args.rs","filetype":"file"}]}
 ```
 
 Print the time commands take to run:
 
 ```console
-$ watchexec --timings -- make
+$ watcherder --timings -- make
 [Running: make]
 ...
 [Command was successful, lasted 52.748081074s]
@@ -124,59 +124,51 @@ $ watchexec --timings -- make
 
 ## Installation
 
-### Package manager
-
-Watchexec is in many package managers. A full list of [known packages](../../doc/packages.md) is available,
-and there may be more out there! Please contribute any you find to the list :)
-
-Common package managers:
-
-- Alpine: `$ apk add watchexec`
-- ArchLinux: `$ pacman -S watchexec`
-- Nix: `$ nix-shell -p watchexec`
-- Debian/Ubuntu via [apt.cli.rs](https://apt.cli.rs): `$ apt install watchexec`
-- Homebrew on Mac:  `$ brew install watchexec`
-- Chocolatey on Windows: `#> choco install watchexec`
-
-### [Binstall](https://github.com/cargo-bins/cargo-binstall)
-
-    $ cargo binstall watchexec-cli
-
 ### Pre-built binaries
 
-Use the download section on [Github](https://github.com/watchexec/watchexec/releases/latest)
-or [the website](https://watchexec.github.io/downloads/) to obtain the package appropriate for your
-platform and architecture, extract it, and place it in your `PATH`.
-
-There are also Debian/Ubuntu (DEB) and Fedora/RedHat (RPM) packages.
-
-Checksums and signatures are available.
+See the [distribution options](../../doc/packages.md) for release archives and packages.
 
 ### Cargo (from source)
 
 Only the latest Rust stable is supported, but older versions may work.
 
-    $ cargo install watchexec-cli
+From the repository root:
+
+    $ cargo install --locked --path crates/cli
+
+## Migrating from Watchexec
+
+Replace the `WATCHEXEC_` prefix with `WATCHERDER_` in your configuration and in
+scripts that consume events. Watcherder does not read or emit the old variable names.
+If you use a global ignore file, copy it from the `watchexec/ignore` configuration
+path to `watcherder/ignore` (or from `.watchexec/ignore` to `.watcherder/ignore`
+for the home-directory fallback).
+
+| Use | Watcherder variables |
+|---|---|
+| Configure Watcherder | `WATCHERDER_FILTER_FILES`, `WATCHERDER_IGNORE_FILES`, `WATCHERDER_LOG`, `WATCHERDER_TMPDIR` |
+| Read the event file in a child command | `WATCHERDER_EVENTS_FILE` |
+| Read event paths in a child command | `WATCHERDER_COMMON_PATH`, `WATCHERDER_CREATED_PATH`, `WATCHERDER_META_CHANGED_PATH`, `WATCHERDER_OTHERWISE_CHANGED_PATH`, `WATCHERDER_REMOVED_PATH`, `WATCHERDER_RENAMED_PATH`, `WATCHERDER_WRITTEN_PATH` |
 
 ## Shell completions
 
 Currently available shell completions:
 
-- bash: `completions/bash` should be installed to `/usr/share/bash-completion/completions/watchexec`
-- elvish: `completions/elvish` should be installed to `$XDG_CONFIG_HOME/elvish/completions/`
-- fish: `completions/fish` should be installed to `/usr/share/fish/vendor_completions.d/watchexec.fish`
-- nu: `completions/nu` should be installed to `$XDG_CONFIG_HOME/nu/completions/`
-- powershell: `completions/powershell` should be installed to `$PROFILE/`
-- zsh: `completions/zsh` should be installed to `/usr/share/zsh/site-functions/_watchexec`
+- bash: `completions/watcherder.bash` should be installed to `/usr/share/bash-completion/completions/watcherder`
+- elvish: `completions/watcherder.elv` should be installed to `$XDG_CONFIG_HOME/elvish/completions/`
+- fish: `completions/watcherder.fish` should be installed to `/usr/share/fish/vendor_completions.d/watcherder.fish`
+- nu: `completions/watcherder.nu` should be installed to `$XDG_CONFIG_HOME/nu/completions/`
+- powershell: `completions/watcherder.ps1` should be installed to `$PROFILE/`
+- zsh: `completions/_watcherder` should be installed to `/usr/share/zsh/site-functions/_watcherder`
 
-If not bundled, you can generate completions for your shell with `watchexec --completions <shell>`.
+If not bundled, you can generate completions for your shell with `watcherder --completions <shell>`.
 
 ## Manual
 
-There's a manual page at `doc/watchexec.1`. Install it to `/usr/share/man/man1/`.
-If not bundled, you can generate a manual page with `watchexec --manual > /path/to/watchexec.1`, or view it inline with `watchexec --manual` (requires `man`).
+There's a manual page at `doc/watcherder.1`. Install it to `/usr/share/man/man1/`.
+If not bundled, you can generate a manual page with `watcherder --manual > /path/to/watcherder.1`, or view it inline with `watcherder --manual` (requires `man`).
 
-You can also [read a text version](../../doc/watchexec.1.md).
+You can also [read a text version](../../doc/watcherder.1.md).
 
 Note that it is automatically generated from the help text, so it is not as pretty as a carefully hand-written one.
 
@@ -186,12 +178,12 @@ These are additional options available with custom builds by setting features:
 
 ### PID1
 
-If you're using Watchexec as PID1 (most frequently in containers or namespaces), and it's not doing what you expect, you can create a build with PID1 early logging: `--features pid1-withlog`.
+If you're using Watcherder as PID1 (most frequently in containers or namespaces), and it's not doing what you expect, you can create a build with PID1 early logging: `--features pid1-withlog`.
 
 If you don't need PID1 support, or if you're doing something that conflicts with this program's PID1 support, you can disable it with `--no-default-features`.
 
 ### Eyra
 
-[Eyra](https://github.com/sunfishcode/eyra) is a system to build Linux programs with no dependency on C code (in the libc path). To build Watchexec like this, use `--features eyra` and a Nightly compiler.
+[Eyra](https://github.com/sunfishcode/eyra) is a system to build Linux programs with no dependency on C code (in the libc path). To build Watcherder like this, use `--features eyra` and a Nightly compiler.
 
 This feature also lets you get early logging into program startup, with `RUST_LOG=trace`.

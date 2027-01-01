@@ -1,3 +1,3 @@
 fn main() {
-	bosion::gather();
+	watcherder_bosion::gather();
 }

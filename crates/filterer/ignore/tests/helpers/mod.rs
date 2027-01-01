@@ -1,9 +1,9 @@
 use std::path::{Path, PathBuf};
 
-use ignore_files::{IgnoreFile, IgnoreFilter};
-use watchexec::{error::RuntimeError, filter::Filterer};
-use watchexec_events::{Event, FileType, Priority, Tag};
-use watchexec_filterer_ignore::IgnoreFilterer;
+use watcherder::{error::RuntimeError, filter::Filterer};
+use watcherder_events::{Event, FileType, Priority, Tag};
+use watcherder_filterer_ignore::IgnoreFilterer;
+use watcherder_ignore_files::{IgnoreFile, IgnoreFilter};
 
 pub mod ignore {
 	pub use super::ig_file as file;

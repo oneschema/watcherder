@@ -1,8 +1,8 @@
 use std::{fmt::Write, path::PathBuf};
 
 use miette::{IntoDiagnostic, Result};
-use watchexec::paths::summarise_events_to_env;
-use watchexec_events::{
+use watcherder::paths::summarise_events_to_env;
+use watcherder_events::{
 	filekind::{FileEventKind, ModifyKind},
 	Event, Tag,
 };
@@ -13,7 +13,7 @@ pub fn emits_to_environment(events: &[Event]) -> impl Iterator<Item = EnvVar> {
 	summarise_events_to_env(events.iter())
 		.into_iter()
 		.map(|(k, value)| EnvVar {
-			key: format!("WATCHEXEC_{k}_PATH"),
+			key: format!("WATCHERDER_{k}_PATH"),
 			value,
 		})
 }
@@ -79,7 +79,7 @@ pub fn emits_to_json_file(target: &RotatingTempFile, events: &[Event]) -> Result
 
 #[cfg(test)]
 mod tests {
-	use watchexec_events::{
+	use watcherder_events::{
 		filekind::{DataChange, MetadataKind, ModifyKind, RenameMode},
 		FileType,
 	};
@@ -97,6 +97,17 @@ mod tests {
 			],
 			metadata: Default::default(),
 		}
+	}
+
+	#[test]
+	fn environment_events_are_namespaced() {
+		let events = [event(FileEventKind::Modify(ModifyKind::Name(
+			RenameMode::Both,
+		)))];
+		let mut keys: Vec<_> = emits_to_environment(&events).map(|var| var.key).collect();
+		keys.sort_unstable();
+		assert_eq!(keys, ["WATCHERDER_COMMON_PATH", "WATCHERDER_RENAMED_PATH"]);
+		assert!(emits_to_environment(&[]).next().is_none());
 	}
 
 	#[test]

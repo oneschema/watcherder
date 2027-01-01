@@ -20,5 +20,5 @@ fn main() -> miette::Result<ExitCode> {
 		.enable_all()
 		.build()
 		.unwrap()
-		.block_on(async { watchexec_cli::run().await })
+		.block_on(async { watcherder_cli::run().await })
 }

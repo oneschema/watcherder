@@ -1,19 +1,19 @@
 use miette::Diagnostic;
 use thiserror::Error;
-use watchexec_events::{Event, Priority};
-use watchexec_signals::Signal;
+use watcherder_events::{Event, Priority};
+use watcherder_signals::Signal;
 
 use crate::sources::fs::Watcher;
 
 /// Errors which _may_ be recoverable, transient, or only affect a part of the operation, and should
-/// be reported to the user and/or acted upon programmatically, but will not outright stop watchexec.
+/// be reported to the user and/or acted upon programmatically, but will not outright stop watcherder.
 ///
 /// Some errors that are classified here are spurious and may be ignored. For example,
 /// "waiting on process" errors should not be printed to the user by default:
 ///
 /// ```
 /// # use tracing::error;
-/// # use watchexec::{Config, ErrorHook, error::RuntimeError};
+/// # use watcherder::{Config, ErrorHook, error::RuntimeError};
 /// # let mut config = Config::default();
 /// config.on_error(|err: ErrorHook| {
 ///     if let RuntimeError::IoError {
@@ -34,7 +34,7 @@ use crate::sources::fs::Watcher;
 /// to [`CriticalError`](super::CriticalError)s:
 ///
 /// ```
-/// # use watchexec::{Config, ErrorHook, error::{RuntimeError, FsWatcherError}};
+/// # use watcherder::{Config, ErrorHook, error::{RuntimeError, FsWatcherError}};
 /// # let mut config = Config::default();
 /// config.on_error(|err: ErrorHook| {
 ///     if let RuntimeError::FsWatcher {
@@ -61,7 +61,7 @@ pub enum RuntimeError {
 	/// For custom runtime errors.
 	///
 	/// This should be used for errors by external code which are not covered by the other error
-	/// types; watchexec-internal errors should never use this.
+	/// types; watcherder-internal errors should never use this.
 	#[error("external(runtime): {0}")]
 	External(#[from] Box<dyn std::error::Error + Send + Sync>),
 
@@ -153,7 +153,7 @@ pub enum RuntimeError {
 
 	/// Error received when a [`Signal`] is unsupported
 	///
-	/// This may happen if the signal is not supported on the current platform, or if Watchexec
+	/// This may happen if the signal is not supported on the current platform, or if Watcherder
 	/// doesn't support sending the signal.
 	#[error("unsupported signal: {0:?}")]
 	UnsupportedSignal(Signal),

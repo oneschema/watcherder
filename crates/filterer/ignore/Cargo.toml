@@ -1,15 +1,14 @@
 [package]
-name = "watchexec-filterer-ignore"
+name = "watcherder-filterer-ignore"
 version = "7.0.6"
 
 authors = ["Félix Saparelli <felix@passcod.name>"]
 license = "Apache-2.0"
-description = "Watchexec filterer component for ignore files"
-keywords = ["watchexec", "filterer", "ignore"]
+description = "Watcherder filterer component for ignore files"
+keywords = ["watcherder", "filterer", "ignore"]
 
-documentation = "https://docs.rs/watchexec-filterer-ignore"
-homepage = "https://watchexec.github.io"
-repository = "https://github.com/watchexec/watchexec"
+documentation = "https://docs.rs/watcherder-filterer-ignore"
+repository = "https://github.com/oneschema/watcherder"
 readme = "README.md"
 
 rust-version = "1.61.0"
@@ -19,19 +18,19 @@ edition = "2021"
 ignore = "0.4.18"
 tracing = "0.1.40"
 
-[dependencies.ignore-files]
+[dependencies.watcherder-ignore-files]
 version = "3.0.8"
 path = "../../ignore-files"
 
-[dependencies.watchexec]
+[dependencies.watcherder]
 version = "8.4.4"
 path = "../../lib"
 
-[dependencies.watchexec-events]
+[dependencies.watcherder-events]
 version = "6.1.3"
 path = "../../events"
 
-[dev-dependencies.project-origins]
+[dev-dependencies.watcherder-project-origins]
 version = "1.4.4"
 path = "../../project-origins"
 

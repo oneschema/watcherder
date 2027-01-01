@@ -26,10 +26,10 @@ include!(env!("BOSION_PATH"));
 /// Execute commands when watched files change.
 ///
 /// Recursively monitors the current directory for changes, executing the command when a filesystem
-/// change is detected (among other event sources). By default, watchexec uses efficient
-/// kernel-level mechanisms to watch for changes.
+/// change is detected (among other event sources). By default, Watcherder uses WatchGoose.
+/// Use '--backend notify' to watch for changes without the WatchGoose daemon.
 ///
-/// At startup, the specified command is run once, and watchexec begins monitoring for changes.
+/// At startup, the specified command is run once, and watcherder begins monitoring for changes.
 ///
 /// Events are debounced and checked using a variety of mechanisms, which you can control using
 /// the flags in the **Filtering** section. The order of execution is: internal prioritisation
@@ -41,27 +41,27 @@ include!(env!("BOSION_PATH"));
 ///
 /// Rebuild a project when source files change:
 ///
-///   $ watchexec make
+///   $ watcherder make
 ///
 /// Watch all HTML, CSS, and JavaScript files for changes:
 ///
-///   $ watchexec -e html,css,js make
+///   $ watcherder -e html,css,js make
 ///
 /// Run tests when source files change, clearing the screen each time:
 ///
-///   $ watchexec -c make test
+///   $ watcherder -c make test
 ///
 /// Launch and restart a node.js server:
 ///
-///   $ watchexec -r node app.js
+///   $ watcherder -r node app.js
 ///
 /// Watch lib and src directories for changes, rebuilding each time:
 ///
-///   $ watchexec -w lib -w src make
+///   $ watcherder -w lib -w src make
 #[derive(Debug, Clone, Parser)]
 #[command(
-	name = "watchexec",
-	bin_name = "watchexec",
+	name = "watcherder",
+	bin_name = "watcherder",
 	author,
 	version,
 	long_version = Bosion::LONG_VERSION,
@@ -78,19 +78,19 @@ pub struct Args {
 	///
 	/// Examples:
 	///
-	///   $ watchexec -w src npm run build
+	///   $ watcherder -w src npm run build
 	///
-	///   $ watchexec -w src -- rsync -a src dest
+	///   $ watcherder -w src -- rsync -a src dest
 	///
 	/// Take care when using globs or other shell expansions in the command. Your shell may expand
-	/// them before ever passing them to Watchexec, and the results may not be what you expect.
+	/// them before ever passing them to Watcherder, and the results may not be what you expect.
 	/// Compare:
 	///
-	///   $ watchexec echo src/*.rs
+	///   $ watcherder echo src/*.rs
 	///
-	///   $ watchexec echo 'src/*.rs'
+	///   $ watcherder echo 'src/*.rs'
 	///
-	///   $ watchexec --shell=none echo 'src/*.rs'
+	///   $ watcherder --shell=none echo 'src/*.rs'
 	///
 	/// Behaviour depends on the value of '--shell': for all except 'none', every part of the
 	/// command is joined together into one string with a single ascii space character, and given to
@@ -108,9 +108,9 @@ pub struct Args {
 
 	/// Show the manual page
 	///
-	/// This shows the manual page for Watchexec, if the output is a terminal and the 'man' program
+	/// This shows the manual page for Watcherder, if the output is a terminal and the 'man' program
 	/// is available. If not, the manual page is printed to stdout in ROFF format (suitable for
-	/// writing to a watchexec.1 file).
+	/// writing to a watcherder.1 file).
 	#[arg(
 		long,
 		conflicts_with_all = ["program", "completions", "only_emit_events"],
@@ -120,7 +120,7 @@ pub struct Args {
 
 	/// Generate a shell completions script
 	///
-	/// Provides a completions script or configuration for the given shell. If Watchexec is not
+	/// Provides a completions script or configuration for the given shell. If Watcherder is not
 	/// distributed with pre-generated completions, you can use this to generate them yourself.
 	///
 	/// Supported shells: bash, elvish, fish, nu, powershell, zsh.
@@ -134,7 +134,7 @@ pub struct Args {
 
 	/// Only emit events to stdout, run no commands.
 	///
-	/// This is a convenience option for using Watchexec as a file watcher, without running any
+	/// This is a convenience option for using Watcherder as a file watcher, without running any
 	/// commands. It is almost equivalent to using `cat` as the command, except that it will not
 	/// spawn a new process for each event.
 	///
@@ -147,7 +147,7 @@ pub struct Args {
 	)]
 	pub only_emit_events: bool,
 
-	/// Testing only: exit Watchexec after the first run and return the command's exit code
+	/// Testing only: exit Watcherder after the first run and return the command's exit code
 	#[arg(short = '1', hide = true)]
 	pub once: bool,
 
@@ -273,7 +273,7 @@ pub async fn get_args() -> Result<(Args, Guards)> {
 	let prearg_logs = logging::preargs();
 	if prearg_logs {
 		warn!(
-			"⚠ WATCHEXEC_LOG environment variable set or hardcoded, logging options have no effect"
+			"⚠ WATCHERDER_LOG environment variable set or hardcoded, logging options have no effect"
 		);
 	}
 
@@ -308,11 +308,11 @@ fn verify_cli() {
 #[test]
 fn backend_defaults_to_watchgoose_and_accepts_notify() {
 	assert_eq!(
-		Args::parse_from(["watchexec", "echo"]).backend,
+		Args::parse_from(["watcherder", "echo"]).backend,
 		Backend::Watchgoose
 	);
 	assert_eq!(
-		Args::parse_from(["watchexec", "--backend", "notify", "echo"]).backend,
+		Args::parse_from(["watcherder", "--backend", "notify", "echo"]).backend,
 		Backend::Notify,
 	);
 }
@@ -328,7 +328,7 @@ fn debounce_defaults_to_the_backend_and_accepts_overrides() {
 		(&["--backend", "notify", "-d", "250ms"][..], 250),
 	] {
 		let args = Args::parse_from(
-			["watchexec"]
+			["watcherder"]
 				.into_iter()
 				.chain(flags.iter().copied())
 				.chain(["echo"]),
@@ -351,7 +351,7 @@ fn argfile_is_expanded_up_to_doubledash() {
 	std::fs::write(&argfile, "-1\n--postpone\n").unwrap();
 
 	let expanded = expand_args_up_to_doubledash([
-		"watchexec".into(),
+		"watcherder".into(),
 		argfile_arg(&argfile),
 		"--".into(),
 		argfile_arg(&argfile),
@@ -361,7 +361,7 @@ fn argfile_is_expanded_up_to_doubledash() {
 	assert_eq!(
 		expanded,
 		[
-			OsString::from("watchexec"),
+			OsString::from("watcherder"),
 			"-1".into(),
 			"--postpone".into(),
 			"--".into(),
@@ -379,7 +379,7 @@ fn unreadable_argfile_is_an_error() {
 
 	for path in [missing, not_utf8] {
 		let err = expand_args_up_to_doubledash([
-			"watchexec".into(),
+			"watcherder".into(),
 			argfile_arg(&path),
 			"--".into(),
 			"echo".into(),

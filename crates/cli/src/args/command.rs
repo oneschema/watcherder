@@ -12,7 +12,7 @@ use clap::{
 };
 use miette::{IntoDiagnostic, Result};
 use tracing::{info, warn};
-use watchexec_signals::Signal;
+use watcherder_signals::Signal;
 
 use crate::socket::{SocketSpec, SocketSpecValueParser};
 
@@ -39,8 +39,8 @@ const fn get_platform_default_quoting() -> bool {
 pub struct CommandArgs {
 	/// Use a different shell
 	///
-	/// By default, Watchexec will use '$SHELL' if it's defined or a default of 'sh' on Unix-likes,
-	/// and either 'pwsh', 'powershell', or 'cmd' (CMD.EXE) on Windows, depending on what Watchexec
+	/// By default, Watcherder will use '$SHELL' if it's defined or a default of 'sh' on Unix-likes,
+	/// and either 'pwsh', 'powershell', or 'cmd' (CMD.EXE) on Windows, depending on what Watcherder
 	/// detects is the running shell.
 	///
 	/// With this option, you can override that and use a different shell, for example one with more
@@ -52,7 +52,7 @@ pub struct CommandArgs {
 	/// The command is run with the '-c' flag (except for 'cmd' on Windows, where it's '/C').
 	///
 	/// The special value 'none' can be used to disable shell use entirely. In that case, the
-	/// command provided to Watchexec will be parsed, with the first word being the executable and
+	/// command provided to Watcherder will be parsed, with the first word being the executable and
 	/// the rest being the arguments, and executed directly. Note that this parsing is rudimentary,
 	/// and may not work as expected in all cases.
 	///
@@ -64,23 +64,23 @@ pub struct CommandArgs {
 	///
 	/// Use without shell:
 	///
-	///   $ watchexec -n -- zsh -x -o shwordsplit scr
+	///   $ watcherder -n -- zsh -x -o shwordsplit scr
 	///
 	/// Use with powershell core:
 	///
-	///   $ watchexec --shell=pwsh -- Test-Connection localhost
+	///   $ watcherder --shell=pwsh -- Test-Connection localhost
 	///
 	/// Use with CMD.exe:
 	///
-	///   $ watchexec --shell=cmd -- dir
+	///   $ watcherder --shell=cmd -- dir
 	///
 	/// Use with a different unix shell:
 	///
-	///   $ watchexec --shell=bash -- 'echo $BASH_VERSION'
+	///   $ watcherder --shell=bash -- 'echo $BASH_VERSION'
 	///
 	/// Use with a unix shell and options:
 	///
-	///   $ watchexec --shell='zsh -x -o shwordsplit' -- scr
+	///   $ watcherder --shell='zsh -x -o shwordsplit' -- scr
 	#[arg(
 		long,
 		help_heading = OPTSET_COMMAND,
@@ -111,7 +111,7 @@ pub struct CommandArgs {
 	/// Add env vars to the command
 	///
 	/// This is a convenience option for setting environment variables for the command, without
-	/// setting them for the Watchexec process itself.
+	/// setting them for the Watcherder process itself.
 	///
 	/// Use key=value syntax. Multiple variables can be set by repeating the option.
 	#[arg(
@@ -126,7 +126,7 @@ pub struct CommandArgs {
 
 	/// Don't use a process group
 	///
-	/// By default, Watchexec will run the command in a process group, so that signals and
+	/// By default, Watcherder will run the command in a process group, so that signals and
 	/// terminations are sent to all processes in the group. Sometimes that's not what you want, and
 	/// you can disable the behaviour with this option.
 	///
@@ -140,11 +140,11 @@ pub struct CommandArgs {
 
 	/// Configure how the process is wrapped
 	///
-	/// By default (mode 'auto'), Watchexec will run the command in a session on Mac, in a process
+	/// By default (mode 'auto'), Watcherder will run the command in a session on Mac, in a process
 	/// group in Unix, and in a Job Object in Windows.
 	///
 	/// Some Unix programs prefer running in a session, while others do not work in a process group.
-	/// Additionally, on Unix in 'auto' mode, Watchexec will detect when a program needs to be the
+	/// Additionally, on Unix in 'auto' mode, Watcherder will detect when a program needs to be the
 	/// foreground process to handle terminal input, and grant that temporarily. This is the case
 	/// for many pagers and interactive programs. To opt-out, specify an explicit mode as needed.
 	///
@@ -152,7 +152,7 @@ pub struct CommandArgs {
 	/// the command directly. On Windows, either of 'group' or 'session' will use a Job Object.
 	///
 	/// If you find you need to specify this frequently for different kinds of programs, file an
-	/// issue at <https://github.com/watchexec/watchexec/issues>. As errors of this nature are hard to
+	/// issue at <https://github.com/oneschema/watcherder/issues>. As errors of this nature are hard to
 	/// debug and can be highly environment-dependent, reports from *multiple affected people* are
 	/// more likely to be actioned promptly. Ask your friends/colleagues!
 	#[arg(
@@ -176,7 +176,7 @@ pub struct CommandArgs {
 	/// or a signal number (like "15"). All input is case-insensitive.
 	///
 	/// On Windows this option is technically supported but only supports the "KILL" event, as
-	/// Watchexec cannot yet deliver other events. Windows doesn't have signals as such; instead it
+	/// Watcherder cannot yet deliver other events. Windows doesn't have signals as such; instead it
 	/// has termination (here called "KILL" or "STOP") and "CTRL+C", "CTRL+BREAK", and "CTRL+CLOSE"
 	/// events. For portability the unix signals "SIGKILL", "SIGINT", "SIGTERM", and "SIGHUP" are
 	/// respectively mapped to these.
@@ -191,7 +191,7 @@ pub struct CommandArgs {
 	/// Time to wait for the command to exit gracefully
 	///
 	/// This is used by the 'restart' mode of '--on-busy-update'. After the graceful stop signal
-	/// is sent, Watchexec will wait for the command to exit. If it hasn't exited after this time,
+	/// is sent, Watcherder will wait for the command to exit. If it hasn't exited after this time,
 	/// it is forcefully terminated.
 	///
 	/// Takes a unit-less value in seconds, or a time span value such as "5min 20s".
@@ -229,7 +229,7 @@ pub struct CommandArgs {
 
 	/// Sleep before running the command
 	///
-	/// This option will cause Watchexec to sleep for the specified amount of time before running
+	/// This option will cause Watcherder to sleep for the specified amount of time before running
 	/// the command, after an event is detected. This is like using "sleep 5 && command" in a shell,
 	/// but portable and slightly more efficient.
 	///
@@ -245,7 +245,7 @@ pub struct CommandArgs {
 
 	/// Set the working directory
 	///
-	/// By default, the working directory of the command is the working directory of Watchexec. You
+	/// By default, the working directory of the command is the working directory of Watcherder. You
 	/// can change that with this option. Note that paths may be less intuitive to use with this.
 	#[arg(
 		long,
@@ -259,7 +259,7 @@ pub struct CommandArgs {
 	/// Provide a socket to the command
 	///
 	/// This implements the systemd socket-passing protocol, like with `systemfd`: sockets are
-	/// opened from the watchexec process, and then passed to the commands it runs. This lets you
+	/// opened from the watcherder process, and then passed to the commands it runs. This lets you
 	/// keep sockets open and avoid address reuse issues or dropping packets.
 	///
 	/// This option can be supplied multiple times, to open multiple sockets.
@@ -270,10 +270,10 @@ pub struct CommandArgs {
 	///
 	/// This integration only provides basic support, if you want more control you should use the
 	/// `systemfd` tool from <https://github.com/mitsuhiko/systemfd>, upon which this is based. The
-	/// syntax here and the spawning behaviour is identical to `systemfd`, and both watchexec and
+	/// syntax here and the spawning behaviour is identical to `systemfd`, and both watcherder and
 	/// systemfd are compatible implementations of the systemd socket-activation protocol.
 	///
-	/// Watchexec does _not_ set the `LISTEN_PID` variable on unix, which means any child process of
+	/// Watcherder does _not_ set the `LISTEN_PID` variable on unix, which means any child process of
 	/// your command could accidentally bind to the sockets, unless the `LISTEN_*` variables are
 	/// removed from the environment.
 	#[arg(

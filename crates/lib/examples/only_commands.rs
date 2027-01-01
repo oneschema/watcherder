@@ -5,15 +5,15 @@ use std::{
 
 use miette::{IntoDiagnostic, Result};
 use tokio::time::sleep;
-use watchexec::{
+use watcherder::{
 	command::{Command, Program},
-	Watchexec,
+	Watcherder,
 };
-use watchexec_events::{Event, Priority};
+use watcherder_events::{Event, Priority};
 
 #[tokio::main]
 async fn main() -> Result<()> {
-	let wx = Watchexec::new(|mut action| {
+	let wx = Watcherder::new(|mut action| {
 		// you don't HAVE to respond to filesystem events:
 		// here, we start a command every five seconds, unless we get a signal and quit
 

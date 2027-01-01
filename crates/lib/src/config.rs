@@ -1,4 +1,4 @@
-//! Configuration and builders for [`crate::Watchexec`].
+//! Configuration and builders for [`crate::Watcherder`].
 
 use std::{future::Future, time::Duration};
 
@@ -13,7 +13,7 @@ use crate::{
 	ErrorHook,
 };
 
-/// Configuration for [`Watchexec`][crate::Watchexec].
+/// Configuration for [`Watcherder`][crate::Watcherder].
 ///
 /// Almost every field is a [`Changeable`], such that its value can be changed from a `&self`.
 ///
@@ -21,26 +21,26 @@ use crate::{
 /// methods provided: not only are they more convenient, each calls `debug!` on the new value,
 /// providing a quick insight into what your application sets.
 ///
-/// The methods also set the "change signal" of the Config: this notifies some parts of Watchexec
+/// The methods also set the "change signal" of the Config: this notifies some parts of Watcherder
 /// they should re-read the config. If you modify values via the fields directly, you should call
 /// `signal_change()` yourself. Note that this doesn't mean that changing values _without_ calling
-/// this will prevent Watchexec changing until it's called: most parts of Watchexec take a
+/// this will prevent Watcherder changing until it's called: most parts of Watcherder take a
 /// "just-in-time" approach and read a config item immediately before it's needed, every time it's
 /// needed, and thus don't need to listen for the change signal.
 #[derive(Clone, Debug)]
 #[non_exhaustive]
 pub struct Config {
 	/// This monotonic revision is incremented by the change methods whenever they're called, and
-	/// notifies Watchexec that it should read the configuration again.
+	/// notifies Watcherder that it should read the configuration again.
 	pub(crate) change_signal: watch::Sender<u64>,
 
 	/// The main handler to define: what to do when an action is triggered.
 	///
 	/// This handler is called with the [`Action`] environment, look at its doc for more detail.
 	///
-	/// If this handler is not provided, or does nothing, Watchexec in turn will do nothing, not
+	/// If this handler is not provided, or does nothing, Watcherder in turn will do nothing, not
 	/// even quit. Hence, you really need to provide a handler. This is enforced when using
-	/// [`Watchexec::new()`], but not when using [`Watchexec::default()`].
+	/// [`Watcherder::new()`], but not when using [`Watcherder::default()`].
 	///
 	/// It is possible to change the handler or any other configuration inside the previous handler.
 	/// This and other handlers are fetched "just in time" when needed, so changes to handlers can
@@ -57,7 +57,7 @@ pub struct Config {
 
 	/// Runtime error handler.
 	///
-	/// This is run on every runtime error that occurs within Watchexec. The default handler
+	/// This is run on every runtime error that occurs within Watcherder. The default handler
 	/// is a no-op.
 	///
 	/// # Examples
@@ -65,17 +65,17 @@ pub struct Config {
 	/// Set the error handler:
 	///
 	/// ```
-	/// # use watchexec::{config::Config, ErrorHook};
+	/// # use watcherder::{config::Config, ErrorHook};
 	/// let mut config = Config::default();
 	/// config.on_error(|err: ErrorHook| {
 	///     tracing::error!("{}", err.error);
 	/// });
 	/// ```
 	///
-	/// Output a critical error (which will terminate Watchexec):
+	/// Output a critical error (which will terminate Watcherder):
 	///
 	/// ```
-	/// # use watchexec::{config::Config, ErrorHook, error::{CriticalError, RuntimeError}};
+	/// # use watcherder::{config::Config, ErrorHook, error::{CriticalError, RuntimeError}};
 	/// let mut config = Config::default();
 	/// config.on_error(|err: ErrorHook| {
 	///     tracing::error!("{}", err.error);
@@ -89,7 +89,7 @@ pub struct Config {
 	/// Elevate a runtime error to critical (will preserve the error information):
 	///
 	/// ```
-	/// # use watchexec::{config::Config, ErrorHook, error::RuntimeError};
+	/// # use watcherder::{config::Config, ErrorHook, error::RuntimeError};
 	/// let mut config = Config::default();
 	/// config.on_error(|err: ErrorHook| {
 	///     tracing::error!("{}", err.error);
@@ -128,10 +128,10 @@ pub struct Config {
 	///
 	/// This is disabled by default because installing a `SIGTSTP` listener suppresses the operating
 	/// system's default suspend behaviour. Applications which enable this must suspend themselves
-	/// after handling the emitted [`Signal::TerminalSuspend`](watchexec_signals::Signal) event.
+	/// after handling the emitted [`Signal::TerminalSuspend`](watcherder_signals::Signal) event.
 	///
 	/// This has no effect on non-Unix platforms. It is unchangeable at runtime and must be set
-	/// before Watchexec instantiation because Unix signal dispositions cannot be restored after a
+	/// before Watcherder instantiation because Unix signal dispositions cannot be restored after a
 	/// Tokio signal listener is installed.
 	pub signal_job_control: bool,
 
@@ -164,7 +164,7 @@ pub struct Config {
 	/// The default (64) is usually fine. If you expect a much larger throughput of runtime errors,
 	/// or if your `error_handler` is slow, adjusting this value may help.
 	///
-	/// This is unchangeable at runtime and must be set before Watchexec instantiation.
+	/// This is unchangeable at runtime and must be set before Watcherder instantiation.
 	pub error_channel_size: usize,
 
 	/// The buffer size of the channel which carries events.
@@ -172,7 +172,7 @@ pub struct Config {
 	/// The default (4096) is usually fine. If you expect a much larger throughput of events,
 	/// adjusting this value may help.
 	///
-	/// This is unchangeable at runtime and must be set before Watchexec instantiation.
+	/// This is unchangeable at runtime and must be set before Watcherder instantiation.
 	pub event_channel_size: usize,
 
 	/// Signalled by the filesystem worker after it settles reconciliation for an observed config

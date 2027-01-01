@@ -4,7 +4,7 @@ use std::{sync::Arc, time::Instant};
 use process_wrap::tokio::ChildWrapper;
 use process_wrap::tokio::CommandWrap;
 use tracing::trace;
-use watchexec_events::ProcessEnd;
+use watcherder_events::ProcessEnd;
 
 #[cfg(not(test))]
 use super::task::Spawner;

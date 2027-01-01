@@ -1,5 +1,5 @@
 [package]
-name = "bosion-test-no-std"
+name = "watcherder-bosion-test-no-std"
 version = "0.1.0"
 publish = false
 edition = "2021"
@@ -16,7 +16,7 @@ panic = "abort"
 default = ["foo"]
 foo = []
 
-[build-dependencies.bosion]
+[build-dependencies.watcherder-bosion]
 version = "*"
 path = "../.."
 default-features = false

@@ -13,12 +13,12 @@ use clap_mangen::Man;
 use miette::{miette, IntoDiagnostic, Result};
 use tokio::{io::AsyncWriteExt, process::Command};
 use tracing::{debug, info};
-use watchexec::Watchexec;
-use watchexec_events::{Event, Priority};
+use watcherder::Watcherder;
+use watcherder_events::{Event, Priority};
 
 use crate::{
 	args::{Args, Backend, ShellCompletion},
-	filterer::WatchexecFilterer,
+	filterer::WatcherderFilterer,
 };
 
 pub mod args;
@@ -30,8 +30,8 @@ mod socket;
 mod state;
 mod watchgoose;
 
-async fn run_watchexec(mut args: Args, state: state::State) -> Result<()> {
-	info!(version=%env!("CARGO_PKG_VERSION"), "constructing Watchexec from CLI");
+async fn run_watcherder(mut args: Args, state: state::State) -> Result<()> {
+	info!(version=%env!("CARGO_PKG_VERSION"), "constructing Watcherder from CLI");
 
 	let watchgoose = if args.backend == Backend::Watchgoose {
 		let (root, subscription) = Box::pin(watchgoose::subscribe(&args.filtering.paths)).await?;
@@ -42,16 +42,16 @@ async fn run_watchexec(mut args: Args, state: state::State) -> Result<()> {
 	};
 
 	let config = config::make_config(&args, &state)?;
-	config.filterer(WatchexecFilterer::new(&args).await?);
+	config.filterer(WatcherderFilterer::new(&args).await?);
 
-	info!("initialising Watchexec runtime");
-	let wx = Arc::new(Watchexec::with_config(config)?);
+	info!("initialising Watcherder runtime");
+	let wx = Arc::new(Watcherder::with_config(config)?);
 
-	// Set the watchexec reference in state so it can be used for sending synthetic events
+	// Set the watcherder reference in state so it can be used for sending synthetic events
 	state
-		.watchexec
+		.watcherder
 		.set(wx.clone())
-		.expect("watchexec reference already set");
+		.expect("watcherder reference already set");
 
 	if !args.events.postpone {
 		debug!("kicking off with empty event");
@@ -145,7 +145,7 @@ async fn run_manpage() -> Result<()> {
 async fn run_completions(shell: ShellCompletion) -> Result<()> {
 	fn generate(generator: impl Generator) {
 		let mut cmd = Args::command();
-		clap_complete::generate(generator, &mut cmd, "watchexec", &mut std::io::stdout());
+		clap_complete::generate(generator, &mut cmd, "watcherder", &mut std::io::stdout());
 	}
 
 	info!(version=%env!("CARGO_PKG_VERSION"), "constructing completions");
@@ -173,7 +173,7 @@ pub async fn run() -> Result<ExitCode> {
 		ExitCode::SUCCESS
 	} else {
 		let state = state::new(&args).await?;
-		run_watchexec(args, state.clone()).await?;
+		run_watcherder(args, state.clone()).await?;
 		let exit = *(state.exit_code.lock().unwrap());
 		exit
 	})

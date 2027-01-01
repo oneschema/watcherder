@@ -20,7 +20,7 @@ const WATCH_DIR_NAME: &str = "watch";
 /// The token that watch will echo every time a match is found
 const WATCH_TOKEN: &str = "updated";
 
-/// Ensure that watchexec runtime does not increase with the
+/// Ensure that watcherder runtime does not increase with the
 /// number of *ignored* files in a given folder
 ///
 /// This test creates two separate folders, one small and the other large
@@ -29,7 +29,7 @@ const WATCH_TOKEN: &str = "updated";
 ///   - a shallow one to be watched, with a few files of single depth (20 files)
 ///   - a deep one to be ignored, with many files at varying depths (small case 200 files, large case 200,000 files)
 ///
-/// watchexec, when executed on *either* folder should *not* experience a more
+/// watcherder, when executed on *either* folder should *not* experience a more
 /// than 10x degradation in performance, because the vast majority of the files
 /// are supposed to be ignored to begin with.
 ///
@@ -42,11 +42,11 @@ async fn e2e_ignore_many_files_200_000() -> Result<()> {
 		.into_diagnostic()
 		.wrap_err("failed to create tempdir for test use")?;
 
-	// Determine the watchexec bin to use & build arguments
-	let wexec_bin = std::env::var("TEST_WATCHEXEC_BIN").unwrap_or(
-		option_env!("CARGO_BIN_EXE_watchexec")
+	// Determine the watcherder bin to use & build arguments
+	let wexec_bin = std::env::var("TEST_WATCHERDER_BIN").unwrap_or(
+		option_env!("CARGO_BIN_EXE_watcherder")
 			.map(std::string::ToString::to_string)
-			.unwrap_or("watchexec".into()),
+			.unwrap_or("watcherder".into()),
 	);
 	let token = format!("{WATCH_TOKEN}-{}", Uuid::new_v4());
 	let args: Vec<String> = vec![
@@ -81,7 +81,7 @@ async fn e2e_ignore_many_files_200_000() -> Result<()> {
 	};
 
 	// Get the number of elapsed
-	let small_elapsed = run_watchexec_cmd(&wexec_bin, root_dir_path, args.clone()).await?;
+	let small_elapsed = run_watcherder_cmd(&wexec_bin, root_dir_path, args.clone()).await?;
 
 	// Create a tempfile so that drop will clean it up
 	let large_test_dir = tempfile::tempdir()
@@ -110,9 +110,9 @@ async fn e2e_ignore_many_files_200_000() -> Result<()> {
 	};
 
 	// Get the number of elapsed
-	let large_elapsed = run_watchexec_cmd(&wexec_bin, root_dir_path, args.clone()).await?;
+	let large_elapsed = run_watcherder_cmd(&wexec_bin, root_dir_path, args.clone()).await?;
 
-	// We expect the ignores to not impact watchexec startup time at all
+	// We expect the ignores to not impact watcherder startup time at all
 	// whether there are 200 files in there or 200k
 	assert!(
 		large_elapsed < small_elapsed * 10,
@@ -124,8 +124,8 @@ async fn e2e_ignore_many_files_200_000() -> Result<()> {
 	Ok(())
 }
 
-/// Run a watchexec command once
-async fn run_watchexec_cmd(
+/// Run a watcherder command once
+async fn run_watcherder_cmd(
 	wexec_bin: impl AsRef<str>,
 	dir: impl AsRef<Path>,
 	args: impl Into<Vec<String>>,
@@ -146,7 +146,7 @@ async fn run_watchexec_cmd(
 		.wrap_err("fixed")?;
 	assert!(
 		output.status.success(),
-		"watchexec exited with {}: {}",
+		"watcherder exited with {}: {}",
 		output.status,
 		String::from_utf8_lossy(&output.stderr)
 	);

@@ -28,7 +28,7 @@ pub enum Program {
 		/// The arguments to pass to the shell invocation.
 		///
 		/// This may not be supported by all shells. Note that some shells require the use of `--`
-		/// for disambiguation: this is not handled by Watchexec, and will need to be the first
+		/// for disambiguation: this is not handled by Watcherder, and will need to be the first
 		/// item in this vec if desired.
 		///
 		/// This appends the values within to the shell process invocation.

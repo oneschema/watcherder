@@ -1,8 +1,8 @@
-#compdef watchexec
+#compdef watcherder
 
 autoload -U is-at-least
 
-_watchexec() {
+_watcherder() {
     typeset -A opt_args
     typeset -a _arguments_options
     local ret=1
@@ -16,6 +16,7 @@ _watchexec() {
     local context curcontext="$curcontext" state line
     _arguments "${_arguments_options[@]}" : \
 '(--manual --only-emit-events)--completions=[Generate a shell completions script]:SHELL:(bash elvish fish nu powershell zsh)' \
+'--backend=[Filesystem event backend (WatchGoose requires a running daemon)]:BACKEND:(notify watchgoose)' \
 '--shell=[Use a different shell]:SHELL:_default' \
 '*-E+[Add env vars to the command]:KEY=VALUE:_default' \
 '*--env=[Add env vars to the command]:KEY=VALUE:_default' \
@@ -65,7 +66,7 @@ end\:"Notify only when the command ends"))' \
 '--color=[When to use terminal colours]:MODE:(auto always never)' \
 '(--completions --only-emit-events)--manual[Show the manual page]' \
 '(--completions --manual)--only-emit-events[Only emit events to stdout, run no commands]' \
-'-1[Testing only\: exit Watchexec after the first run and return the command'\''s exit code]' \
+'-1[Testing only\: exit Watcherder after the first run and return the command'\''s exit code]' \
 '-n[Shorthand for '\''--shell=none'\'']' \
 '--no-environment[Deprecated shorthand for '\''--emit-events=none'\'']' \
 '--no-process-group[Don'\''t use a process group]' \
@@ -102,14 +103,14 @@ end\:"Notify only when the command ends"))' \
 && ret=0
 }
 
-(( $+functions[_watchexec_commands] )) ||
-_watchexec_commands() {
+(( $+functions[_watcherder_commands] )) ||
+_watcherder_commands() {
     local commands; commands=()
-    _describe -t commands 'watchexec commands' commands "$@"
+    _describe -t commands 'watcherder commands' commands "$@"
 }
 
-if [ "$funcstack[1]" = "_watchexec" ]; then
-    _watchexec "$@"
+if [ "$funcstack[1]" = "_watcherder" ]; then
+    _watcherder "$@"
 else
-    compdef _watchexec watchexec
+    compdef _watcherder watcherder
 fi

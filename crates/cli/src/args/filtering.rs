@@ -11,7 +11,7 @@ use tokio::{
 	io::{AsyncBufReadExt, BufReader},
 };
 use tracing::{debug, info};
-use watchexec::{paths::PATH_SEPARATOR, WatchedPath};
+use watcherder::{paths::PATH_SEPARATOR, WatchedPath};
 
 use crate::filterer::parse::FilterProgram;
 
@@ -25,18 +25,18 @@ pub struct FilteringArgs {
 
 	/// Watch a specific file or directory
 	///
-	/// By default, Watchexec watches the current directory.
+	/// By default, Watcherder watches the current directory.
 	///
 	/// When watching a single file, it's often better to watch the containing directory instead,
 	/// and filter on the filename. Some editors may replace the file with a new one when saving,
 	/// and some platforms may not detect that or further changes.
 	///
-	/// Upon starting, Watchexec resolves a "project origin" from the watched paths. See the help
+	/// Upon starting, Watcherder resolves a "project origin" from the watched paths. See the help
 	/// for '--project-origin' for more information.
 	///
 	/// This option can be specified multiple times to watch multiple files or directories.
 	///
-	/// The special value '/dev/null', provided as the only path watched, will cause Watchexec to
+	/// The special value '/dev/null', provided as the only path watched, will cause Watcherder to
 	/// not watch any paths. Other event sources (like signals or key events) may still be used.
 	#[arg(
 		short = 'w',
@@ -68,7 +68,7 @@ pub struct FilteringArgs {
 	/// Each line in the file will be interpreted as if given to '-w'.
 	///
 	/// For more complex uses (like watching non-recursively), use the argfile capability: build a
-	/// file containing command-line options and pass it to watchexec with `@path/to/argfile`.
+	/// file containing command-line options and pass it to watcherder with `@path/to/argfile`.
 	///
 	/// The special value '-' will read from STDIN; this in incompatible with '--stdin-quit'.
 	#[arg(
@@ -84,7 +84,7 @@ pub struct FilteringArgs {
 	/// Don't load gitignores
 	///
 	/// Among other VCS exclude files, like for Mercurial, Subversion, Bazaar, DARCS, Fossil. Note
-	/// that Watchexec will detect which of these is in use, if any, and only load the relevant
+	/// that Watcherder will detect which of these is in use, if any, and only load the relevant
 	/// files. Both global (like '~/.gitignore') and local (like '.gitignore') files are considered.
 	///
 	/// This option is useful if you want to watch files that are ignored by Git.
@@ -100,7 +100,7 @@ pub struct FilteringArgs {
 	/// This disables loading of project-local ignore files, like '.gitignore' or '.ignore' in the
 	/// watched project. This is contrasted with '--no-vcs-ignore', which disables loading of Git
 	/// and other VCS ignore files, and with '--no-global-ignore', which disables loading of global
-	/// or user ignore files, like '~/.gitignore' or '~/.config/watchexec/ignore'.
+	/// or user ignore files, like '~/.gitignore' or '~/.config/watcherder/ignore'.
 	///
 	/// Supported project ignore files:
 	///
@@ -109,7 +109,7 @@ pub struct FilteringArgs {
 	///   - Bazaar: .bzrignore at project root.
 	///   - Darcs: _darcs/prefs/boring
 	///   - Fossil: .fossil-settings/ignore-glob
-	///   - Ripgrep/Watchexec/generic: .ignore at project root and child directories.
+	///   - Ripgrep/Watcherder/generic: .ignore at project root and child directories.
 	///
 	/// VCS ignore files (Git, Mercurial, Bazaar, Darcs, Fossil) are only used if the corresponding
 	/// VCS is discovered to be in use for the project/origin. For example, a .bzrignore in a Git
@@ -125,7 +125,7 @@ pub struct FilteringArgs {
 	/// Don't load global ignores
 	///
 	/// This disables loading of global or user ignore files, like '~/.gitignore',
-	/// '~/.config/watchexec/ignore', or '%APPDATA%\Bazzar\2.0\ignore'. Contrast with
+	/// '~/.config/watcherder/ignore', or '%APPDATA%\Bazzar\2.0\ignore'. Contrast with
 	/// '--no-vcs-ignore' and '--no-project-ignore'.
 	///
 	/// Supported global ignore files
@@ -133,7 +133,7 @@ pub struct FilteringArgs {
 	///   - Git (if core.excludesFile is set): the file at that path
 	///   - Git (otherwise): the first found of $XDG_CONFIG_HOME/git/ignore, %APPDATA%/.gitignore, %USERPROFILE%/.gitignore, $HOME/.config/git/ignore, $HOME/.gitignore.
 	///   - Bazaar: the first found of %APPDATA%/Bazzar/2.0/ignore, $HOME/.bazaar/ignore.
-	///   - Watchexec: the first found of $XDG_CONFIG_HOME/watchexec/ignore, %APPDATA%/watchexec/ignore, %USERPROFILE%/.watchexec/ignore, $HOME/.watchexec/ignore.
+	///   - Watcherder: the first found of $XDG_CONFIG_HOME/watcherder/ignore, %APPDATA%/watcherder/ignore, %USERPROFILE%/.watcherder/ignore, $HOME/.watcherder/ignore.
 	///
 	/// Like for project files, Git and Bazaar global files will only be used for the corresponding
 	/// VCS as used in the project.
@@ -147,9 +147,9 @@ pub struct FilteringArgs {
 
 	/// Don't use internal default ignores
 	///
-	/// Watchexec has a set of default ignore patterns, such as editor swap files, `*.pyc`, `*.pyo`,
+	/// Watcherder has a set of default ignore patterns, such as editor swap files, `*.pyc`, `*.pyo`,
 	/// `.DS_Store`, `.bzr`, `_darcs`, `.fossil-settings`, `.git`, `.hg`, `.pijul`, `.svn`, and
-	/// Watchexec log files.
+	/// Watcherder log files.
 	#[arg(
 		long,
 		help_heading = OPTSET_FILTERING,
@@ -217,14 +217,14 @@ pub struct FilteringArgs {
 	/// Provide a path to a file containing filters, one per line. Empty lines and lines starting
 	/// with '#' are ignored. Uses the same pattern format as the '--filter' option.
 	///
-	/// This can also be used via the $WATCHEXEC_FILTER_FILES environment variable.
+	/// This can also be used via the $WATCHERDER_FILTER_FILES environment variable.
 	#[arg(
 		long = "filter-file",
 		help_heading = OPTSET_FILTERING,
 		value_delimiter = PATH_SEPARATOR.chars().next().unwrap(),
 		value_hint = ValueHint::FilePath,
 		value_name = "PATH",
-		env = "WATCHEXEC_FILTER_FILES",
+		env = "WATCHERDER_FILTER_FILES",
 		hide_env = true,
 		display_order = 61,
 	)]
@@ -232,14 +232,14 @@ pub struct FilteringArgs {
 
 	/// Set the project origin
 	///
-	/// Watchexec will attempt to discover the project's "origin" (or "root") by searching for a
+	/// Watcherder will attempt to discover the project's "origin" (or "root") by searching for a
 	/// variety of markers, like files or directory patterns. It does its best but sometimes gets it
 	/// it wrong, and you can override that with this option.
 	///
 	/// The project origin is used to determine the path of certain ignore files, which VCS is being
 	/// used, the meaning of a leading '/' in filtering patterns, and maybe more in the future.
 	///
-	/// When set, Watchexec will also not bother searching, which can be significantly faster.
+	/// When set, Watcherder will also not bother searching, which can be significantly faster.
 	#[arg(
 		long,
 		help_heading = OPTSET_FILTERING,
@@ -253,9 +253,9 @@ pub struct FilteringArgs {
 	///
 	/// Provide your own custom filter programs in jaq (similar to jq) syntax. Programs are given
 	/// an event in the same format as described in '--emit-events-to' and must return a boolean.
-	/// Invalid programs will make watchexec fail to start; use '-v' to see program runtime errors.
+	/// Invalid programs will make watcherder fail to start; use '-v' to see program runtime errors.
 	///
-	/// In addition to the jaq stdlib, watchexec adds some custom filter definitions:
+	/// In addition to the jaq stdlib, watcherder adds some custom filter definitions:
 	///
 	///   - 'path | file_meta' returns file metadata or null if the file does not exist.
 	///
@@ -277,7 +277,7 @@ pub struct FilteringArgs {
 	///
 	/// All filtering done with such programs, and especially those using kv or filesystem access,
 	/// is much slower than the other filtering methods. If filtering is too slow, events will back
-	/// up and stall watchexec. Take care when designing your filters.
+	/// up and stall watcherder. Take care when designing your filters.
 	///
 	/// If the argument to this option starts with an '@', the rest of the argument is taken to be
 	/// the path to a file containing a jaq program.
@@ -339,14 +339,14 @@ pub struct FilteringArgs {
 	/// Provide a path to a file containing ignores, one per line. Empty lines and lines starting
 	/// with '#' are ignored. Uses the same pattern format as the '--ignore' option.
 	///
-	/// This can also be used via the $WATCHEXEC_IGNORE_FILES environment variable.
+	/// This can also be used via the $WATCHERDER_IGNORE_FILES environment variable.
 	#[arg(
 		long = "ignore-file",
 		help_heading = OPTSET_FILTERING,
 		value_delimiter = PATH_SEPARATOR.chars().next().unwrap(),
 		value_hint = ValueHint::FilePath,
 		value_name = "PATH",
-		env = "WATCHEXEC_IGNORE_FILES",
+		env = "WATCHERDER_IGNORE_FILES",
 		hide_env = true,
 		display_order = 91,
 	)]
@@ -386,7 +386,7 @@ pub struct FilteringArgs {
 
 	/// Don't follow directory symlinks when watching
 	///
-	/// By default, Watchexec follows directory symlinks while constructing recursive watches. With
+	/// By default, Watcherder follows directory symlinks while constructing recursive watches. With
 	/// this option, their targets are not included; changes to the symlinks themselves may still
 	/// produce events.
 	///
@@ -531,7 +531,7 @@ mod tests {
 		std::fs::create_dir_all(&target).expect("create dirs");
 		std::fs::write(root.join("Cargo.toml"), "").expect("write origin marker");
 
-		let mut args = Args::parse_from(["watchexec", "-w", "./target", "true"]);
+		let mut args = Args::parse_from(["watcherder", "-w", "./target", "true"]);
 		args.command.workdir = Some(workdir.clone());
 		args.filtering
 			.normalise(&args.command)

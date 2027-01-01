@@ -6,7 +6,7 @@ use std::{
 };
 
 use futures::{future::select, FutureExt};
-use watchexec_signals::Signal;
+use watcherder_signals::Signal;
 
 use crate::flag::Flag;
 

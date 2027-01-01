@@ -10,9 +10,9 @@ use gix_config::{path::interpolate::Context as InterpolateContext, File, Path as
 use gix_error::Exn;
 use miette::{bail, Result};
 use normalize_path::NormalizePath;
-use project_origins::ProjectType;
 use tokio::fs::{canonicalize, metadata, read_dir};
 use tracing::{trace, trace_span};
+use watcherder_project_origins::ProjectType;
 
 use crate::{IgnoreFile, IgnoreFilter, VCS_DIR_NAMES};
 
@@ -122,7 +122,7 @@ impl From<&Path> for IgnoreFilesFromOriginArgs {
 ///
 /// Importantly, this should be called from the origin of the project, not a subfolder. This
 /// function will not discover the project origin, and will not traverse parent directories. Use the
-/// `project-origins` crate for that.
+/// `watcherder-project-origins` crate for that.
 ///
 /// This function also does not distinguish between project folder types, and collects all files for
 /// all supported VCSs and other project types. Use the `applies_to` field to filter the results.

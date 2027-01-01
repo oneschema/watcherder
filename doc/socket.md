@@ -16,7 +16,7 @@ It does not seek to establish authority over any project.
 There's two programs involved: a socket provider, and a socket consumer.
 
 In systemd, the provider is systemd itself, and the consumer is the main service process.
-In watchexec (and systemfd), the provider is watchexec itself, and the consumer is the command it runs.
+In watcherder (and systemfd), the provider is watcherder itself, and the consumer is the command it runs.
 
 The provider creates a socket and binds them to an address, and then makes it available to the consumer.
 There is an optional authentication layer to avoid the wrong process from attaching to the wrong socket.

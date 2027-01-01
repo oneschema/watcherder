@@ -1,4 +1,4 @@
-_watchexec() {
+_watcherder() {
     local i cur prev opts cmd
     COMPREPLY=()
     if [[ "${BASH_VERSINFO[0]}" -ge 4 ]]; then
@@ -14,7 +14,7 @@ _watchexec() {
     do
         case "${cmd},${i}" in
             ",$1")
-                cmd="watchexec"
+                cmd="watcherder"
                 ;;
             *)
                 ;;
@@ -22,8 +22,8 @@ _watchexec() {
     done
 
     case "${cmd}" in
-        watchexec)
-            opts="-1 -n -E -Q -o -r -s -d -I -p -w -W -F -e -f -j -i -v -c -N -q -h -V --manual --completions --only-emit-events --shell --no-environment --env --no-process-group --wrap-process --stop-signal --stop-timeout --timeout --delay-run --workdir --socket --quote --on-busy-update --restart --signal --map-signal --debounce --stdin-quit --interactive --exit-on-error --postpone --poll --emit-events-to --watch --watch-non-recursive --watch-file --no-vcs-ignore --no-project-ignore --no-global-ignore --no-default-ignore --no-discover-ignore --ignore-nothing --exts --filter --filter-file --project-origin --filter-prog --ignore --ignore-file --fs-events --no-meta --no-follow-symlinks --verbose --log-file --print-events --clear --notify --color --timings --quiet --bell --help --version"
+        watcherder)
+            opts="-1 -n -E -Q -o -r -s -d -I -p -w -W -F -e -f -j -i -v -c -N -q -h -V --manual --completions --only-emit-events --backend --shell --no-environment --env --no-process-group --wrap-process --stop-signal --stop-timeout --timeout --delay-run --workdir --socket --quote --on-busy-update --restart --signal --map-signal --debounce --stdin-quit --interactive --exit-on-error --postpone --poll --emit-events-to --watch --watch-non-recursive --watch-file --no-vcs-ignore --no-project-ignore --no-global-ignore --no-default-ignore --no-discover-ignore --ignore-nothing --exts --filter --filter-file --project-origin --filter-prog --ignore --ignore-file --fs-events --no-meta --no-follow-symlinks --verbose --log-file --print-events --clear --notify --color --timings --quiet --bell --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 1 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -31,6 +31,10 @@ _watchexec() {
             case "${prev}" in
                 --completions)
                     COMPREPLY=($(compgen -W "bash elvish fish nu powershell zsh" -- "${cur}"))
+                    return 0
+                    ;;
+                --backend)
+                    COMPREPLY=($(compgen -W "notify watchgoose" -- "${cur}"))
                     return 0
                     ;;
                 --shell)
@@ -244,7 +248,7 @@ _watchexec() {
 }
 
 if [[ "${BASH_VERSINFO[0]}" -eq 4 && "${BASH_VERSINFO[1]}" -ge 4 || "${BASH_VERSINFO[0]}" -gt 4 ]]; then
-    complete -F _watchexec -o nosort -o bashdefault -o default watchexec
+    complete -F _watcherder -o nosort -o bashdefault -o default watcherder
 else
-    complete -F _watchexec -o bashdefault -o default watchexec
+    complete -F _watcherder -o bashdefault -o default watcherder
 fi

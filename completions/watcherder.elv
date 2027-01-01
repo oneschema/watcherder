@@ -2,14 +2,14 @@
 use builtin;
 use str;
 
-set edit:completion:arg-completer[watchexec] = {|@words|
+set edit:completion:arg-completer[watcherder] = {|@words|
     fn spaces {|n|
         builtin:repeat $n ' ' | str:join ''
     }
     fn cand {|text desc|
         edit:complex-candidate $text &display=$text' '(spaces (- 14 (wcswidth $text)))$desc
     }
-    var command = 'watchexec'
+    var command = 'watcherder'
     for word $words[1..-1] {
         if (str:has-prefix $word '-') {
             break
@@ -17,8 +17,9 @@ set edit:completion:arg-completer[watchexec] = {|@words|
         set command = $command';'$word
     }
     var completions = [
-        &'watchexec'= {
+        &'watcherder'= {
             cand --completions 'Generate a shell completions script'
+            cand --backend 'Filesystem event backend (WatchGoose requires a running daemon)'
             cand --shell 'Use a different shell'
             cand -E 'Add env vars to the command'
             cand --env 'Add env vars to the command'
@@ -64,7 +65,7 @@ set edit:completion:arg-completer[watchexec] = {|@words|
             cand --color 'When to use terminal colours'
             cand --manual 'Show the manual page'
             cand --only-emit-events 'Only emit events to stdout, run no commands'
-            cand -1 'Testing only: exit Watchexec after the first run and return the command''s exit code'
+            cand -1 'Testing only: exit Watcherder after the first run and return the command''s exit code'
             cand -n 'Shorthand for ''--shell=none'''
             cand --no-environment 'Deprecated shorthand for ''--emit-events=none'''
             cand --no-process-group 'Don''t use a process group'

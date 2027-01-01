@@ -8,7 +8,7 @@ use jaq_json::Val;
 use miette::{miette, IntoDiagnostic, Result, WrapErr};
 use tokio::io::AsyncReadExt;
 use tracing::{debug, trace};
-use watchexec_events::Event;
+use watcherder_events::Event;
 
 use super::proglib::jaq_lib;
 

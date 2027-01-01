@@ -12,7 +12,7 @@ mod shell;
 /// # Example
 ///
 /// ```
-/// # use watchexec_supervisor::command::{Command, Program};
+/// # use watcherder_supervisor::command::{Command, Program};
 /// Command {
 ///     program: Program::Exec {
 ///         prog: "make".into(),
@@ -38,7 +38,7 @@ pub struct Command {
 /// # Examples
 ///
 /// ```
-/// # use watchexec_supervisor::command::{Command, Program, SpawnOptions};
+/// # use watcherder_supervisor::command::{Command, Program, SpawnOptions};
 /// Command {
 ///     program: Program::Exec {
 ///         prog: "make".into(),

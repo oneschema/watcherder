@@ -2,6 +2,6 @@
 
 set -euxo pipefail
 
-watchexec=${WATCHEXEC_BIN:-watchexec}
+watcherder=${WATCHERDER_BIN:-watcherder}
 
-$watchexec -1 --env FOO=BAR echo '$FOO' | grep BAR
+$watcherder --backend notify -1 --env FOO=BAR echo '$FOO' | grep BAR

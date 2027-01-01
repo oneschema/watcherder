@@ -1,4 +1,21 @@
-# Known packages of Watchexec
+# Watcherder distribution
+
+Install from a checkout with `cargo install --locked --path crates/cli`.
+
+When prebuilt packages are available, download them from the [Watcherder releases](https://github.com/oneschema/watcherder/releases):
+
+| Platform | Artifact | Example command |
+| --- | --- | --- |
+| Linux | `watcherder-<version>-<target>.deb` | `dpkg -i watcherder-*.deb` |
+| Linux | `watcherder-<version>-<target>.rpm` | `dnf install watcherder-*.rpm` |
+| Linux or macOS | `watcherder-<version>-<target>.tar.xz` | `tar xf watcherder-*.tar.xz` |
+| Windows | `watcherder-<version>-<target>.zip` | `Expand-Archive -Path watcherder-*.zip` |
+
+For archives, place the extracted `watcherder` or `watcherder.exe` on your `PATH`.
+
+## Upstream Watchexec packages
+
+The packages below are for upstream Watchexec, not this fork.
 
 Note that only first-party packages are maintained here.
 Anyone is welcome to create and maintain a packaging of
@@ -10,9 +27,6 @@ relevant packager.
 
 | Platform | Distributor | Package name | Status | Install command |
 |:-|:-|:-:|:-:|-:|
-| Linux | _n/a_ (deb) | [`watchexec-{version}-{platform}.deb`](https://github.com/watchexec/watchexec/releases) | first-party | `dpkg -i watchexec-*.deb` |
-| Linux | _n/a_ (rpm) | [`watchexec-{version}-{platform}.rpm`](https://github.com/watchexec/watchexec/releases) | first-party | `dnf install watchexec-*.deb` |
-| Linux | _n/a_ (tarball) | [`watchexec-{version}-{platform}.tar.xz`](https://github.com/watchexec/watchexec/releases) | first-party | `tar xf watchexec-*.tar.xz` |
 | Linux | Alpine | [`watchexec`](https://pkgs.alpinelinux.org/packages?name=watchexec) | official | `apk add watchexec` |
 | Linux | ALT Sisyphus | [`watchexec`](https://packages.altlinux.org/en/sisyphus/srpms/watchexec/) | official | `apt-get install watchexec` |
 | Linux | ~~[APT repo](https://apt.cli.rs) (Debian & Ubuntu)~~ | [`watchexec-cli`](https://apt.cli.rs) | defunct | |
@@ -28,20 +42,16 @@ relevant packager.
 | Linux | Solus | [`watchexec`](https://github.com/getsolus/packages/blob/main/packages/w/watchexec/package.yml) | official | `eopkg install watchexec` |
 | Linux | Termux (Android) | [`watchexec`](https://github.com/termux/termux-packages/blob/master/packages/watchexec/build.sh) | official | `pkg install watchexec` |
 | Linux | Void | [`watchexec`](https://github.com/void-linux/void-packages/tree/master/srcpkgs/watchexec) | official | `xbps-install watchexec` |
-| MacOS | _n/a_ (tarball) | [`watchexec-{version}-{platform}.tar.xz`](https://github.com/watchexec/watchexec/releases) | first-party | `tar xf watchexec-*.tar.xz` |
 | MacOS | Homebrew | [`watchexec`](https://formulae.brew.sh/formula/watchexec) | official | `brew install watchexec` |
 | MacOS | MacPorts | [`watchexec`](https://ports.macports.org/port/watchexec/summary/) | official | `port install watchexec` |
-| Windows | _n/a_ (zip) | [`watchexec-{version}-{platform}.zip`](https://github.com/watchexec/watchexec/releases) | first-party | `Expand-Archive -Path watchexec-*.zip` |
 | Windows | Baulk | [`watchexec`](https://github.com/baulk/bucket/blob/master/bucket/watchexec.json) | official | `baulk install watchexec` |
 | Windows | Chocolatey | [`watchexec`](https://community.chocolatey.org/packages/watchexec) | community | `choco install watchexec` |
 | Windows | MSYS2 mingw | [`mingw-w64-watchexec`](https://github.com/msys2/MINGW-packages/blob/master/mingw-w64-watchexec) | official | `pacman -S mingw-w64-x86_64-watchexec` |
 | Windows | Scoop | [`watchexec`](https://github.com/ScoopInstaller/Main/blob/master/bucket/watchexec.json) | official | `scoop install watchexec` |
-| _Any_ | Crates.io | [`watchexec-cli`](https://crates.io/crates/watchexec-cli) | first-party | `cargo install --locked watchexec-cli` |
-| _Any_ | Binstall | [`watchexec-cli`](https://crates.io/crates/watchexec-cli) | first-party | `cargo binstall watchexec-cli` |
 | _Any_ | Webi | [`watchexec`](https://webinstall.dev/watchexec/) | third-party | varies (see webpage) |
 
 Legend:
-- first-party: packaged and distributed by the Watchexec developers (in this repo)
+- first-party: packaged and distributed by the Watchexec developers
 - official: packaged and distributed by the official package team for the listed distribution
 - community: packaged by a community member or organisation, outside of the official distribution
 - third-party: a redistribution of another package (e.g. using the first-party tarballs via a non-first-party installer)

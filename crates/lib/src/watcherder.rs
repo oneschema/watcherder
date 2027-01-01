@@ -14,7 +14,7 @@ use tokio::{
 	task::{JoinHandle, JoinSet},
 };
 use tracing::{debug, error, trace};
-use watchexec_events::{Event, Priority};
+use watcherder_events::{Event, Priority};
 
 use crate::{
 	action::{self, ActionHandler},
@@ -24,29 +24,29 @@ use crate::{
 	Config,
 };
 
-/// The main watchexec runtime.
+/// The main watcherder runtime.
 ///
 /// All this really does is tie the pieces together in one convenient interface.
 ///
 /// It creates the correct channels, spawns every available event sources, the action worker, the
 /// error hook, and provides an interface to change the runtime configuration during the runtime,
 /// inject synthetic events, and wait for graceful shutdown.
-pub struct Watchexec {
-	/// The configuration of this Watchexec instance.
+pub struct Watcherder {
+	/// The configuration of this Watcherder instance.
 	///
 	/// Configuration can be changed at any time using the provided methods on [`Config`].
 	///
 	/// Treat this field as readonly: replacing it with a different instance of `Config` will not do
-	/// anything except potentially lose you access to the actual Watchexec config. In normal use
-	/// you'll have obtained `Watchexec` behind an `Arc` so that won't be an issue.
+	/// anything except potentially lose you access to the actual Watcherder config. In normal use
+	/// you'll have obtained `Watcherder` behind an `Arc` so that won't be an issue.
 	///
 	/// # Examples
 	///
 	/// Change the action handler:
 	///
 	/// ```no_run
-	/// # use watchexec::Watchexec;
-	/// let wx = Watchexec::default();
+	/// # use watcherder::Watcherder;
+	/// let wx = Watcherder::default();
 	/// wx.config.on_action(|mut action| {
 	///     if action.signals().next().is_some() {
 	///         action.quit();
@@ -59,8 +59,8 @@ pub struct Watchexec {
 	/// Set paths to be watched:
 	///
 	/// ```no_run
-	/// # use watchexec::Watchexec;
-	/// let wx = Watchexec::new(|mut action| {
+	/// # use watcherder::Watcherder;
+	/// let wx = Watcherder::new(|mut action| {
 	///     if action.signals().next().is_some() {
 	///         action.quit();
 	///     } else {
@@ -80,31 +80,31 @@ pub struct Watchexec {
 	handle: Arc<AtomicTake<JoinHandle<Result<(), CriticalError>>>>,
 }
 
-impl Default for Watchexec {
+impl Default for Watcherder {
 	/// Instantiate with default config.
 	///
 	/// Note that this will panic if the constructor errors.
 	///
 	/// Prefer calling `new()` instead.
 	fn default() -> Self {
-		Self::with_config(Default::default()).expect("Use Watchexec::new() to avoid this panic")
+		Self::with_config(Default::default()).expect("Use Watcherder::new() to avoid this panic")
 	}
 }
 
-impl fmt::Debug for Watchexec {
+impl fmt::Debug for Watcherder {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-		f.debug_struct("Watchexec").finish_non_exhaustive()
+		f.debug_struct("Watcherder").finish_non_exhaustive()
 	}
 }
 
-impl Watchexec {
-	/// Instantiates a new `Watchexec` runtime given an initial action handler.
+impl Watcherder {
+	/// Instantiates a new `Watcherder` runtime given an initial action handler.
 	///
 	/// Returns an [`Arc`] for convenience; use [`try_unwrap`][Arc::try_unwrap()] to get the value
 	/// directly if needed, or use `new_with_config`.
 	///
 	/// Look at the [`Config`] documentation for more on the required action handler.
-	/// Watchexec will subscribe to most signals sent to the process it runs in and send them, as
+	/// Watcherder will subscribe to most signals sent to the process it runs in and send them, as
 	/// [`Event`]s, to the action handler. At minimum, you should check for interrupt/ctrl-c events
 	/// and call `action.quit()` in your handler, otherwise hitting ctrl-c will do nothing.
 	pub fn new(
@@ -115,7 +115,7 @@ impl Watchexec {
 		Self::with_config(config).map(Arc::new)
 	}
 
-	/// Instantiates a new `Watchexec` runtime given an initial async action handler.
+	/// Instantiates a new `Watcherder` runtime given an initial async action handler.
 	///
 	/// This is the same as [`new`](fn@Self::new) except the action handler is async.
 	pub fn new_async(
@@ -129,10 +129,10 @@ impl Watchexec {
 		Self::with_config(config).map(Arc::new)
 	}
 
-	/// Instantiates a new `Watchexec` runtime with a config.
+	/// Instantiates a new `Watcherder` runtime with a config.
 	///
 	/// This is generally not needed: the config can be changed after instantiation (before and
-	/// after _starting_ Watchexec with `main()`). The only time this should be used is to set the
+	/// after _starting_ Watcherder with `main()`). The only time this should be used is to set the
 	/// "unchangeable" configuration items for internal details like buffer sizes for queues, or to
 	/// obtain Self unwrapped by an Arc like `new()` does.
 	pub fn with_config(config: Config) -> Result<Self, CriticalError> {
@@ -171,7 +171,7 @@ impl Watchexec {
 			while let Some(Ok(res)) = tasks.join_next().await {
 				match res {
 					Ok("action") => {
-						debug!("action worker exited, ending watchexec");
+						debug!("action worker exited, ending watcherder");
 						break;
 					}
 					Ok(task) => {
@@ -213,7 +213,7 @@ impl Watchexec {
 		Ok(())
 	}
 
-	/// Start watchexec and obtain the handle to its main task.
+	/// Start watcherder and obtain the handle to its main task.
 	///
 	/// This must only be called once.
 	///
@@ -226,7 +226,7 @@ impl Watchexec {
 		debug!("handing over main task handle");
 		self.handle
 			.take()
-			.expect("Watchexec::main was called twice")
+			.expect("Watcherder::main was called twice")
 	}
 }
 
@@ -256,7 +256,7 @@ async fn error_hook(
 /// you should not do.
 ///
 /// The [`ErrorHook::critical()`] method should be used to send a [`CriticalError`], which will
-/// terminate watchexec. This is useful to e.g. upgrade certain errors to be fatal.
+/// terminate watcherder. This is useful to e.g. upgrade certain errors to be fatal.
 ///
 /// Note that returning errors from the error handler does not result in critical errors.
 #[derive(Debug)]

@@ -68,7 +68,7 @@ impl<T> fmt::Debug for Changeable<T> {
 ///
 /// This is a specialisation of [`Changeable`] for the `Fn` usecase.
 ///
-/// As this is for Watchexec, only `Fn`s with a single argument and return value are supported
+/// As this is for Watcherder, only `Fn`s with a single argument and return value are supported
 /// here; it's simple enough to make your own if you want more.
 pub struct ChangeableFn<T, U>(Changeable<Arc<dyn (Fn(T) -> U) + Send + Sync>>);
 impl<T, U> ChangeableFn<T, U>

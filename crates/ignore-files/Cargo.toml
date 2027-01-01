@@ -1,5 +1,5 @@
 [package]
-name = "ignore-files"
+name = "watcherder-ignore-files"
 version = "3.0.8"
 
 authors = ["Félix Saparelli <felix@passcod.name>"]
@@ -7,8 +7,8 @@ license = "Apache-2.0"
 description = "Find, parse, and interpret ignore files"
 keywords = ["ignore", "files", "discover", "find"]
 
-documentation = "https://docs.rs/ignore-files"
-repository = "https://github.com/watchexec/watchexec"
+documentation = "https://docs.rs/watcherder-ignore-files"
+repository = "https://github.com/oneschema/watcherder"
 readme = "README.md"
 
 rust-version = "1.88.0"
@@ -35,7 +35,7 @@ features = [
 	"rt",
 ]
 
-[dependencies.project-origins]
+[dependencies.watcherder-project-origins]
 version = "1.4.4"
 path = "../project-origins"
 

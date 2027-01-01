@@ -1,6 +1,6 @@
-use ignore_files::IgnoreFilter;
-use watchexec::filter::Filterer;
-use watchexec_filterer_ignore::IgnoreFilterer;
+use watcherder::filter::Filterer;
+use watcherder_filterer_ignore::IgnoreFilterer;
+use watcherder_ignore_files::IgnoreFilter;
 
 mod helpers;
 use helpers::ignore::*;

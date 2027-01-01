@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use ignore::{gitignore::Glob, Match};
-use ignore_files::{IgnoreFile, IgnoreFilter};
+use watcherder_ignore_files::{IgnoreFile, IgnoreFilter};
 
 pub mod ignore_tests {
 	pub use super::ig_file as file;

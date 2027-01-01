@@ -4,25 +4,25 @@ use std::{
 };
 
 use miette::{IntoDiagnostic, Result};
-use watchexec::{
+use watcherder::{
 	command::{Command, Program, Shell},
 	job::CommandState,
-	Watchexec,
+	Watcherder,
 };
-use watchexec_events::{Event, Priority};
-use watchexec_signals::Signal;
+use watcherder_events::{Event, Priority};
+use watcherder_signals::Signal;
 
 #[tokio::main]
 async fn main() -> Result<()> {
-	// this is okay to start with, but Watchexec logs a LOT of data,
+	// this is okay to start with, but Watcherder logs a LOT of data,
 	// even at error level. you will quickly want to filter it down.
 	tracing_subscriber::fmt()
 		.with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
 		.init();
 
-	// initialise Watchexec with a simple initial action handler
+	// initialise Watcherder with a simple initial action handler
 	let job = Arc::new(Mutex::new(None));
-	let wx = Watchexec::new({
+	let wx = Watcherder::new({
 		let outerjob = job.clone();
 		move |mut action| {
 			let (_, job) = action.create_job(Arc::new(Command {
@@ -111,7 +111,7 @@ async fn main() -> Result<()> {
 	// now we change what the action does:
 	let auto_restart_abort = auto_restart.abort_handle();
 	wx.config.on_action(move |mut action| {
-		// if we get Ctrl-C or SIGTERM on the Watchexec instance, we quit
+		// if we get Ctrl-C or SIGTERM on the Watcherder instance, we quit
 		if action
 			.signals()
 			.any(|sig| matches!(sig, Signal::Interrupt | Signal::Terminate))
@@ -124,7 +124,7 @@ async fn main() -> Result<()> {
 
 		// if the action was triggered by file events, gracefully stop the program
 		if action.paths().next().is_some() {
-			// watchexec can manage ("supervise") more than one program;
+			// watcherder can manage ("supervise") more than one program;
 			// here we only have one but we don't know its Id so we grab it out of the iterator
 			if let Some(job) = action.list_jobs().next().map(|(_, job)| job) {
 				eprintln!("[Asking program to stop...]");
@@ -141,7 +141,7 @@ async fn main() -> Result<()> {
 	// and watch all files in the current directory:
 	wx.config.pathset(["."]);
 
-	// then keep running until Watchexec quits!
+	// then keep running until Watcherder quits!
 	let _ = main.await.into_diagnostic()?;
 	auto_restart.abort();
 	Ok(())

@@ -97,7 +97,7 @@ def validate(changelogs):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Check or normalize Watchexec changelog Next headings."
+        description="Check or normalize Watcherder changelog Next headings."
     )
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true", help="validate without editing")

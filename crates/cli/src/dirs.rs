@@ -4,11 +4,11 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use ignore_files::{IgnoreFile, IgnoreFilesFromOriginArgs};
 use miette::{miette, IntoDiagnostic, Result};
-use project_origins::ProjectType;
 use tracing::{debug, info, warn};
-use watchexec::paths::common_prefix;
+use watcherder::paths::common_prefix;
+use watcherder_ignore_files::{IgnoreFile, IgnoreFilesFromOriginArgs};
+use watcherder_project_origins::ProjectType;
 
 use crate::args::{command::CommandArgs, filtering::FilteringArgs, Args};
 
@@ -46,7 +46,7 @@ pub async fn project_origin(
 
 		let mut origins = HashSet::new();
 		for path in &paths {
-			origins.extend(project_origins::origins(path).await);
+			origins.extend(watcherder_project_origins::origins(path).await);
 		}
 
 		match (homedir, homedir_requested) {
@@ -134,7 +134,7 @@ fn watch_candidates(
 }
 
 pub async fn vcs_types(origin: &Path) -> Vec<ProjectType> {
-	let vcs_types = project_origins::types(origin)
+	let vcs_types = watcherder_project_origins::types(origin)
 		.await
 		.into_iter()
 		.filter(|pt| pt.is_vcs())
@@ -158,7 +158,7 @@ pub async fn ignores(args: &Args, vcs_types: &[ProjectType]) -> Result<Vec<Ignor
 			}
 		});
 
-		let (mut ignores, errors) = ignore_files::from_origin(
+		let (mut ignores, errors) = watcherder_ignore_files::from_origin(
 			IgnoreFilesFromOriginArgs::new_unchecked(
 				&origin,
 				args.filtering.paths.iter().map(PathBuf::from),
@@ -203,7 +203,8 @@ pub async fn ignores(args: &Args, vcs_types: &[ProjectType]) -> Result<Vec<Ignor
 	let global_ignores = if args.filtering.no_global_ignore {
 		Vec::new()
 	} else {
-		let (mut global_ignores, errors) = ignore_files::from_environment(Some("watchexec")).await;
+		let (mut global_ignores, errors) =
+			watcherder_ignore_files::from_environment(Some("watcherder")).await;
 		for err in errors {
 			warn!("while discovering global ignore files: {}", err);
 		}
@@ -297,7 +298,7 @@ mod tests {
 
 	fn args_in(workdir: &Path, extra: &[&str]) -> Args {
 		let mut args = Args::parse_from(
-			std::iter::once("watchexec")
+			std::iter::once("watcherder")
 				.chain(extra.iter().copied())
 				.chain(std::iter::once("true")),
 		);

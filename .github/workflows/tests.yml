@@ -62,10 +62,10 @@ jobs:
     - uses: Swatinem/rust-cache@v2
 
     - name: Run library test suite
-      run: cargo test --locked --workspace --exclude watchexec-cli --exclude watchexec-events
+      run: cargo test --locked --workspace --exclude watcherder-cli --exclude watcherder-events
 
-    - name: Run watchexec-events integration tests
-      run: cargo test --locked -p watchexec-events -F serde
+    - name: Run watcherder-events integration tests
+      run: cargo test --locked -p watcherder-events -F serde
 
   cli-e2e:
     strategy:
@@ -108,8 +108,8 @@ jobs:
       run: crates/cli/run-tests.sh ${{ matrix.test-platform }}
       shell: bash
       env:
-        WATCHEXEC_BIN: target/debug/watchexec
-        TEST_SOCKETFD_BIN: target/debug/test-socketfd
+        WATCHERDER_BIN: target/debug/watcherder
+        TEST_SOCKETFD_BIN: target/debug/watcherder-test-socketfd
 
   cli-docs:
 
@@ -126,7 +126,7 @@ jobs:
     - uses: Swatinem/rust-cache@v2
 
     - name: Generate manpage
-      run: cargo run --locked -p watchexec-cli -- --manual > doc/watchexec.1
+      run: cargo run --locked -p watcherder-cli -- --manual > doc/watcherder.1
     - name: Check that manpage is up to date
       run: git diff --exit-code -- doc/
 
@@ -166,7 +166,7 @@ jobs:
     - uses: Swatinem/rust-cache@v2
 
     - name: Run CLI unit tests
-      run: cargo test --locked -p watchexec-cli
+      run: cargo test --locked -p watcherder-cli
 
   bosion:
     strategy:
@@ -198,7 +198,7 @@ jobs:
 
     - uses: Swatinem/rust-cache@v2
 
-    - name: Run bosion integration tests
+    - name: Run watcherder-bosion integration tests
       run: ./run-tests.sh
       working-directory: crates/bosion
       shell: bash

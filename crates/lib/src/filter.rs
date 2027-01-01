@@ -2,7 +2,7 @@
 
 use std::{fmt, path::Path, sync::Arc};
 
-use watchexec_events::{Event, Priority};
+use watcherder_events::{Event, Priority};
 
 use crate::{changeable::Changeable, error::RuntimeError};
 
@@ -18,7 +18,7 @@ pub trait Filterer: std::fmt::Debug + Send + Sync {
 	///
 	/// An exact configured watch root is never passed to this method. The root remains an event
 	/// source even if this method would reject it, while its descendants are checked normally.
-	/// Watchexec only calls this method on filesystem backends for which it manages recursion; see
+	/// Watcherder only calls this method on filesystem backends for which it manages recursion; see
 	/// [`crate::sources::fs`] for the backend-specific behaviour.
 	///
 	/// Like event filtering, source-directory filtering is synchronous, should be fast, and must not
@@ -36,7 +36,7 @@ pub trait Filterer: std::fmt::Debug + Send + Sync {
 	/// separate thread/task, as needed.
 	///
 	/// Returning an error will also fail the event processing, but the error will be propagated to
-	/// the watchexec error handler. While the type signature supports any [`RuntimeError`], it's
+	/// the watcherder error handler. While the type signature supports any [`RuntimeError`], it's
 	/// preferred that you create your own error type and return it wrapped in the
 	/// [`RuntimeError::Filterer`] variant with the name of your filterer as `kind`.
 	fn check_event(&self, event: &Event, priority: Priority) -> Result<bool, RuntimeError>;

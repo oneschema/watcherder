@@ -21,7 +21,7 @@ pub struct OutputArgs {
 
 	/// Alert when commands start and end
 	///
-	/// With this, Watchexec will emit a desktop notification when a command starts and ends, on
+	/// With this, Watcherder will emit a desktop notification when a command starts and ends, on
 	/// supported platforms. On unsupported platforms, it may silently do nothing, or log a warning.
 	///
 	/// The mode can be specified to only notify when the command `start`s, `end`s, or for `both`
@@ -52,7 +52,7 @@ pub struct OutputArgs {
 
 	/// Print how long the command took to run
 	///
-	/// This may not be exactly accurate, as it includes some overhead from Watchexec itself. Use
+	/// This may not be exactly accurate, as it includes some overhead from Watcherder itself. Use
 	/// the `time` utility, high-precision timers, or benchmarking tools for more accurate results.
 	#[arg(
 		long,
@@ -63,7 +63,7 @@ pub struct OutputArgs {
 
 	/// Don't print starting and stopping messages
 	///
-	/// By default Watchexec will print a message when the command starts and stops. This option
+	/// By default Watcherder will print a message when the command starts and stops. This option
 	/// disables this behaviour, so only the command's output, warnings, and errors will be printed.
 	#[arg(
 		short,

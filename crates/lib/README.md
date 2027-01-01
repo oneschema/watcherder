@@ -1,17 +1,17 @@
-[![Crates.io page](https://badgen.net/crates/v/watchexec)](https://crates.io/crates/watchexec)
-[![API Docs](https://docs.rs/watchexec/badge.svg)][docs]
+[![Crates.io page](https://badgen.net/crates/v/watcherder)](https://crates.io/crates/watcherder)
+[![API Docs](https://docs.rs/watcherder/badge.svg)][docs]
 [![Crate license: Apache 2.0](https://badgen.net/badge/license/Apache%202.0)][license]
-[![CI status](https://github.com/watchexec/watchexec/actions/workflows/check.yml/badge.svg)](https://github.com/watchexec/watchexec/actions/workflows/check.yml)
+[![CI status](https://github.com/oneschema/watcherder/actions/workflows/tests.yml/badge.svg)](https://github.com/oneschema/watcherder/actions/workflows/tests.yml)
 
-# Watchexec library
+# Watcherder library
 
-_The library which powers [Watchexec CLI](https://watchexec.github.io) and other tools._
+_The library which powers [Watcherder CLI](https://github.com/oneschema/watcherder) and other tools._
 
 - **[API documentation][docs]**.
 - Licensed under [Apache 2.0][license].
 - Status: maintained.
 
-[docs]: https://docs.rs/watchexec
+[docs]: https://docs.rs/watcherder
 [license]: ../../LICENSE
 
 
@@ -25,25 +25,25 @@ use std::{
     sync::{Arc, Mutex},
     time::Duration,
 };
-use watchexec::{
+use watcherder::{
     command::{Command, Program, Shell},
     job::CommandState,
-    Watchexec,
+    Watcherder,
 };
-use watchexec_events::{Event, Priority};
-use watchexec_signals::Signal;
+use watcherder_events::{Event, Priority};
+use watcherder_signals::Signal;
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    // this is okay to start with, but Watchexec logs a LOT of data,
+    // this is okay to start with, but Watcherder logs a LOT of data,
     // even at error level. you will quickly want to filter it down.
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
         .init();
 
-    // initialise Watchexec with a simple initial action handler
+    // initialise Watcherder with a simple initial action handler
     let job = Arc::new(Mutex::new(None));
-    let wx = Watchexec::new({
+    let wx = Watcherder::new({
         let outerjob = job.clone();
         move |mut action| {
             let (_, job) = action.create_job(Arc::new(Command {
@@ -125,7 +125,7 @@ async fn main() -> Result<()> {
     // now we change what the action does:
     let auto_restart_abort = auto_restart.abort_handle();
     wx.config.on_action(move |mut action| {
-        // if we get Ctrl-C or SIGTERM on the Watchexec instance, we quit
+        // if we get Ctrl-C or SIGTERM on the Watcherder instance, we quit
         if action
             .signals()
             .any(|sig| matches!(sig, Signal::Interrupt | Signal::Terminate))
@@ -138,7 +138,7 @@ async fn main() -> Result<()> {
 
         // if the action was triggered by file events, gracefully stop the program
         if action.paths().next().is_some() {
-            // watchexec can manage ("supervise") more than one program;
+            // watcherder can manage ("supervise") more than one program;
             // here we only have one but we don't know its Id so we grab it out of the iterator
             if let Some(job) = action.list_jobs().next().map(|(_, job)| job.clone()) {
                 eprintln!("[Asking program to stop...]");
@@ -152,7 +152,7 @@ async fn main() -> Result<()> {
     // and watch all files in the current directory:
     wx.config.pathset(["."]);
 
-    // then keep running until Watchexec quits!
+    // then keep running until Watcherder quits!
     let _ = main.await.into_diagnostic()?;
     auto_restart.abort();
     Ok(())
@@ -168,36 +168,36 @@ Other examples:
 ## Kitchen sink
 
 Though not its primary usecase, the library exposes most of its relatively standalone components,
-available to make other tools that are not Watchexec-shaped:
+available to make other tools that are not Watcherder-shaped:
 
-- **Event sources**: [Filesystem](https://docs.rs/watchexec/3/watchexec/sources/fs/index.html),
-  [Signals](https://docs.rs/watchexec/3/watchexec/sources/signal/index.html),
-  [Keyboard](https://docs.rs/watchexec/3/watchexec/sources/keyboard/index.html).
+- **Event sources**: [Filesystem](https://docs.rs/watcherder/3/watcherder/sources/fs/index.html),
+  [Signals](https://docs.rs/watcherder/3/watcherder/sources/signal/index.html),
+  [Keyboard](https://docs.rs/watcherder/3/watcherder/sources/keyboard/index.html).
 
-- Finding **[a common prefix](https://docs.rs/watchexec/3/watchexec/paths/fn.common_prefix.html)**
+- Finding **[a common prefix](https://docs.rs/watcherder/3/watcherder/paths/fn.common_prefix.html)**
   of a set of paths.
 
-- A **[Changeable](https://docs.rs/watchexec/3/watchexec/changeable/index.html)** type, which
+- A **[Changeable](https://docs.rs/watcherder/3/watcherder/changeable/index.html)** type, which
   powers the "live" configuration system.
 
 - And [more][docs]!
 
 Filterers are split into their own crates, so they can be evolved independently:
 
-- The **[Globset](https://docs.rs/watchexec-filterer-globset) filterer** implements the default
-  Watchexec CLI filtering, based on the regex crate's ignore mechanisms.
+- The **[Globset](https://docs.rs/watcherder-filterer-globset) filterer** implements the default
+  Watcherder CLI filtering, based on the regex crate's ignore mechanisms.
 
 - ~~The **[Tagged](https://docs.rs/watchexec-filterer-tagged) filterer**~~ was an experiment in
   creating a more powerful filtering solution, which could operate on every part of events, not
   just their paths, using a custom syntax. It is no longer maintained.
 
-- The **[Ignore](https://docs.rs/watchexec-filterer-ignore) filterer** implements ignore-file
+- The **[Ignore](https://docs.rs/watcherder-filterer-ignore) filterer** implements ignore-file
   semantics, and especially supports _trees_ of ignore files. It is used as a subfilterer in both
   of the main filterers above.
 
-There are also separate, standalone crates used to build Watchexec which you can tap into:
+There are also separate, standalone crates used to build Watcherder which you can tap into:
 
-- **[Supervisor](https://docs.rs/watchexec-supervisor)** is Watchexec's process supervisor and
+- **[Supervisor](https://docs.rs/watcherder-supervisor)** is Watcherder's process supervisor and
   command abstraction.
 
 - **[ClearScreen](https://docs.rs/clearscreen)** makes clearing the terminal screen in a
@@ -206,14 +206,14 @@ There are also separate, standalone crates used to build Watchexec which you can
 - **[Process Wrap](https://docs.rs/process-wrap)** augments the std and tokio `Command` with
   support for process groups, sessions, job objects, PTYs, portable between Unix and Windows.
 
-- **[Event types](https://docs.rs/watchexec-events)** contains the event types used by Watchexec,
+- **[Event types](https://docs.rs/watcherder-events)** contains the event types used by Watcherder,
   including the JSON format used for passing event data to child processes.
 
-- **[Signal types](https://docs.rs/watchexec-signals)** contains the signal types used by Watchexec.
+- **[Signal types](https://docs.rs/watcherder-signals)** contains the signal types used by Watcherder.
 
-- **[Ignore files](https://docs.rs/ignore-files)** finds, parses, and interprets ignore files.
+- **[Ignore files](https://docs.rs/watcherder-ignore-files)** finds, parses, and interprets ignore files.
 
-- **[Project Origins](https://docs.rs/project-origins)** finds the origin (or root) path of a
+- **[Project Origins](https://docs.rs/watcherder-project-origins)** finds the origin (or root) path of a
   project, and what kind of project it is.
 
 ## Rust version (MSRV)
@@ -222,7 +222,7 @@ Due to the unpredictability of dependencies changing their MSRV, this library no
 keep to a minimum supported Rust version behind stable. Instead, it is assumed that developers use
 the latest stable at all times.
 
-Applications that wish to support lower-than-stable Rust (such as the Watchexec CLI does) should:
+Applications that wish to support lower-than-stable Rust (such as the Watcherder CLI does) should:
 - use a lock file
 - recommend the use of `--locked` when installing from source
 - provide pre-built binaries (and [Binstall](https://github.com/cargo-bins/cargo-binstall) support) for non-distro users
