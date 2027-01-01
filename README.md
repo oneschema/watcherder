@@ -28,6 +28,10 @@ Example use cases:
 
 ## Quick start
 
+Watcherder defaults to WatchGoose. Put `watchgoose` on your `PATH` and run
+`watchgoose start` before using it, or pass `--backend notify` to run without
+the daemon.
+
 Watch all JavaScript, CSS and HTML files in the current directory and all subdirectories for changes, running `npm run build` when a change is detected:
 
     $ watchexec -e js,css,html npm run build

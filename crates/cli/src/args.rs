@@ -152,7 +152,7 @@ pub struct Args {
 	pub once: bool,
 
 	/// Filesystem event backend (WatchGoose requires a running daemon)
-	#[arg(long, value_enum, default_value = "notify", hide_possible_values = false, help_heading = OPTSET_EVENTS)]
+	#[arg(long, value_enum, default_value = "watchgoose", hide_possible_values = false, help_heading = OPTSET_EVENTS)]
 	pub backend: Backend,
 
 	#[command(flatten)]
@@ -169,6 +169,18 @@ pub struct Args {
 
 	#[command(flatten)]
 	pub output: output::OutputArgs,
+}
+
+impl Args {
+	pub fn debounce(&self) -> Duration {
+		self.events.debounce.map_or(
+			Duration::from_millis(match self.backend {
+				Backend::Notify => 50,
+				Backend::Watchgoose => 100,
+			}),
+			|debounce| debounce.0,
+		)
+	}
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, ValueEnum)]
@@ -294,15 +306,35 @@ fn verify_cli() {
 }
 
 #[test]
-fn backend_defaults_to_notify_and_accepts_watchgoose() {
+fn backend_defaults_to_watchgoose_and_accepts_notify() {
 	assert_eq!(
 		Args::parse_from(["watchexec", "echo"]).backend,
-		Backend::Notify
+		Backend::Watchgoose
 	);
 	assert_eq!(
-		Args::parse_from(["watchexec", "--backend", "watchgoose", "echo"]).backend,
-		Backend::Watchgoose,
+		Args::parse_from(["watchexec", "--backend", "notify", "echo"]).backend,
+		Backend::Notify,
 	);
+}
+
+#[test]
+fn debounce_defaults_to_the_backend_and_accepts_overrides() {
+	for (flags, millis) in [
+		(&[][..], 100),
+		(&["--backend", "notify"][..], 50),
+		(&["--backend", "watchgoose"][..], 100),
+		(&["--backend", "watchgoose", "--debounce", "0ms"][..], 0),
+		(&["--debounce", "250ms", "--backend", "watchgoose"][..], 250),
+		(&["--backend", "notify", "-d", "250ms"][..], 250),
+	] {
+		let args = Args::parse_from(
+			["watchexec"]
+				.into_iter()
+				.chain(flags.iter().copied())
+				.chain(["echo"]),
+		);
+		assert_eq!(args.debounce(), Duration::from_millis(millis), "{flags:?}");
+	}
 }
 
 #[cfg(test)]

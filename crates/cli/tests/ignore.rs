@@ -51,6 +51,8 @@ async fn e2e_ignore_many_files_200_000() -> Result<()> {
 	let token = format!("{WATCH_TOKEN}-{}", Uuid::new_v4());
 	let args: Vec<String> = vec![
 		"-1".into(), // exit as soon as watch completes
+		"--backend".into(),
+		"notify".into(),
 		"--watch".into(),
 		WATCH_DIR_NAME.into(),
 		"echo".into(),
@@ -136,11 +138,18 @@ async fn run_watchexec_cmd(
 	cmd.stderr(Stdio::piped());
 
 	let start = Instant::now();
-	cmd.kill_on_drop(true)
+	let output = cmd
+		.kill_on_drop(true)
 		.output()
 		.await
 		.into_diagnostic()
 		.wrap_err("fixed")?;
+	assert!(
+		output.status.success(),
+		"watchexec exited with {}: {}",
+		output.status,
+		String::from_utf8_lossy(&output.stderr)
+	);
 
 	Ok(start.elapsed())
 }

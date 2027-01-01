@@ -394,7 +394,8 @@ Takes a unit-less value in milliseconds, or a time span value such as
 \"5sec 20ms\". Providing a unit-less value is deprecated and will warn;
 it will be an error in the future.
 
-The default is 50 milliseconds. Setting to 0 is highly discouraged.
+The default is 50 milliseconds with Notify and 100 milliseconds with
+WatchGoose. Setting to 0 is highly discouraged.
 
 **\--emit-events-to** *\<MODE\>*
 
