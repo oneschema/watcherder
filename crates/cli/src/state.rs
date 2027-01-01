@@ -3,7 +3,7 @@ use std::{
 	io::Write,
 	path::PathBuf,
 	process::ExitCode,
-	sync::{Arc, Mutex, OnceLock},
+	sync::{atomic::AtomicBool, Arc, Mutex, OnceLock},
 };
 
 use watchexec::Watchexec;
@@ -31,6 +31,7 @@ pub async fn new(args: &Args) -> Result<State> {
 		emit_file: RotatingTempFile::default(),
 		socket_set,
 		exit_code: Mutex::new(ExitCode::SUCCESS),
+		watchgoose_failed: AtomicBool::new(false),
 		watchexec: OnceLock::new(),
 	}))
 }
@@ -40,6 +41,7 @@ pub struct InnerState {
 	pub emit_file: RotatingTempFile,
 	pub socket_set: Option<SocketSet>,
 	pub exit_code: Mutex<ExitCode>,
+	pub watchgoose_failed: AtomicBool,
 	/// Reference to the Watchexec instance, set after creation.
 	/// Used to send synthetic events (e.g., to trigger immediate quit on error).
 	pub watchexec: OnceLock<Arc<Watchexec>>,

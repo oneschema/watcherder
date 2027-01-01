@@ -34,6 +34,7 @@ dirs = "6.0.0"
 dunce = "1.0.4"
 foldhash = "0.1.5" # needs to be in sync with jaq's requirement
 futures = "0.3.29"
+gander = { git = "https://github.com/oneschema/watchgoose.git", rev = "ded4f5ffbaf8034e6733bb0b858acfa8241c1d64" }
 humantime = "2.1.0"
 indexmap = "2.10.0" # needs to be in sync with jaq's requirement
 jaq-core = "2.1.0"

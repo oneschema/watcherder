@@ -151,6 +151,10 @@ pub struct Args {
 	#[arg(short = '1', hide = true)]
 	pub once: bool,
 
+	/// Filesystem event backend (WatchGoose requires a running daemon)
+	#[arg(long, value_enum, default_value = "notify", hide_possible_values = false, help_heading = OPTSET_EVENTS)]
+	pub backend: Backend,
+
 	#[command(flatten)]
 	pub command: command::CommandArgs,
 
@@ -165,6 +169,12 @@ pub struct Args {
 
 	#[command(flatten)]
 	pub output: output::OutputArgs,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, ValueEnum)]
+pub enum Backend {
+	Notify,
+	Watchgoose,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -281,6 +291,18 @@ pub async fn get_args() -> Result<(Args, Guards)> {
 fn verify_cli() {
 	use clap::CommandFactory;
 	Args::command().debug_assert()
+}
+
+#[test]
+fn backend_defaults_to_notify_and_accepts_watchgoose() {
+	assert_eq!(
+		Args::parse_from(["watchexec", "echo"]).backend,
+		Backend::Notify
+	);
+	assert_eq!(
+		Args::parse_from(["watchexec", "--backend", "watchgoose", "echo"]).backend,
+		Backend::Watchgoose,
+	);
 }
 
 #[cfg(test)]

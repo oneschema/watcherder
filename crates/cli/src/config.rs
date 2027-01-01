@@ -38,7 +38,7 @@ use crate::{
 		command::{EnvVar, WrapMode},
 		events::{EmitEvents, OnBusyUpdate, SignalMapping},
 		output::{ClearMode, ColourMode, NotifyMode},
-		Args,
+		Args, Backend,
 	},
 	emits::events_to_simple_format,
 	socket::Sockets,
@@ -165,7 +165,9 @@ pub fn make_config(args: &Args, state: &State) -> Result<Config> {
 		eprintln!("[[Error (not fatal)]]\n{}", Report::new(err.error));
 	});
 
-	config.pathset(args.filtering.paths.clone());
+	if args.backend == Backend::Notify {
+		config.pathset(args.filtering.paths.clone());
+	}
 
 	config.throttle(args.events.debounce.0);
 	config.keyboard_events(args.events.stdin_quit || args.events.interactive);
@@ -185,6 +187,11 @@ pub fn make_config(args: &Args, state: &State) -> Result<Config> {
 
 	if args.only_emit_events {
 		config.on_action(move |mut action| {
+			if state.watchgoose_failed.load(Ordering::SeqCst) {
+				action.quit();
+				return action;
+			}
+
 			#[cfg(unix)]
 			if action.signals().any(|sig| sig == Signal::TerminalSuspend) {
 				suspend_self();
@@ -412,6 +419,10 @@ pub fn make_config(args: &Args, state: &State) -> Result<Config> {
 				// Check if we should quit due to command failure (--exit-on-error)
 				if should_quit.load(Ordering::SeqCst) {
 					debug!("command failed with --exit-on-error, quitting");
+					return quit(action);
+				}
+
+				if state.watchgoose_failed.load(Ordering::SeqCst) {
 					return quit(action);
 				}
 

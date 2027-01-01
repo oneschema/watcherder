@@ -4,20 +4,20 @@
 use std::{
 	io::{IsTerminal, Write},
 	process::{ExitCode, Stdio},
+	sync::{atomic::Ordering, Arc},
 };
 
 use clap::CommandFactory;
 use clap_complete::{Generator, Shell};
 use clap_mangen::Man;
-use miette::{IntoDiagnostic, Result};
-use std::sync::Arc;
+use miette::{miette, IntoDiagnostic, Result};
 use tokio::{io::AsyncWriteExt, process::Command};
 use tracing::{debug, info};
 use watchexec::Watchexec;
 use watchexec_events::{Event, Priority};
 
 use crate::{
-	args::{Args, ShellCompletion},
+	args::{Args, Backend, ShellCompletion},
 	filterer::WatchexecFilterer,
 };
 
@@ -28,9 +28,18 @@ mod emits;
 mod filterer;
 mod socket;
 mod state;
+mod watchgoose;
 
-async fn run_watchexec(args: Args, state: state::State) -> Result<()> {
+async fn run_watchexec(mut args: Args, state: state::State) -> Result<()> {
 	info!(version=%env!("CARGO_PKG_VERSION"), "constructing Watchexec from CLI");
+
+	let watchgoose = if args.backend == Backend::Watchgoose {
+		let (root, subscription) = Box::pin(watchgoose::subscribe(&args.filtering.paths)).await?;
+		args.filtering.paths = vec![root.clone().into()];
+		Some((root, subscription))
+	} else {
+		None
+	};
 
 	let config = config::make_config(&args, &state)?;
 	config.filterer(WatchexecFilterer::new(&args).await?);
@@ -54,7 +63,27 @@ async fn run_watchexec(args: Args, state: state::State) -> Result<()> {
 	}
 
 	info!("running main loop");
-	wx.main().await.into_diagnostic()??;
+	let mut main = wx.main();
+	if let Some((root, subscription)) = watchgoose {
+		let mut source = tokio::task::JoinSet::new();
+		source.spawn(watchgoose::forward(root, subscription, wx.clone()));
+		tokio::select! {
+			result = &mut main => result.into_diagnostic()??,
+			result = source.join_next() => {
+				let error = match result.expect("WatchGoose source task is running") {
+					Ok(Err(error)) => error,
+					Ok(Ok(())) => miette!("WatchGoose source stopped unexpectedly"),
+					Err(error) => miette!("WatchGoose source task failed: {error}"),
+				};
+				state.watchgoose_failed.store(true, Ordering::SeqCst);
+				let _ = wx.send_event(Event::default(), Priority::Urgent).await;
+				let _ = main.await;
+				return Err(error);
+			}
+		}
+	} else {
+		main.await.into_diagnostic()??;
+	}
 
 	if matches!(
 		args.output.screen_clear,
