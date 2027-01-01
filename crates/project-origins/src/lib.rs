@@ -22,7 +22,7 @@ use futures::StreamExt;
 use tokio::fs::read_dir;
 use tokio_stream::wrappers::ReadDirStream;
 
-/// Project types recognised by watchexec.
+/// Project types recognised by watcherder.
 ///
 /// There are two kinds of projects: VCS and software suite. The latter is more characterised by
 /// what package manager or build system is in use. The enum is marked non-exhaustive as more types

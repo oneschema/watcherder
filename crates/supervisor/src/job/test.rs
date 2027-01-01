@@ -11,7 +11,7 @@ use std::{
 };
 
 use tokio::time::sleep;
-use watchexec_events::ProcessEnd;
+use watcherder_events::ProcessEnd;
 
 #[cfg(unix)]
 use crate::job::TestChildCall;
@@ -335,7 +335,7 @@ async fn signal_unix() {
 	expect_state!(job, CommandState::Pending);
 
 	job.start();
-	job.signal(watchexec_signals::Signal::User1).await;
+	job.signal(watcherder_signals::Signal::User1).await;
 
 	let calls = get_child(&job).await.calls;
 	assert!(calls.iter().any(
@@ -472,7 +472,7 @@ async fn graceful_stop() {
 	set_running_child_status(&job, ProcessEnd::Success.into_exitstatus()).await;
 
 	let stop = job.stop_with_signal(
-		watchexec_signals::Signal::Terminate,
+		watcherder_signals::Signal::Terminate,
 		Duration::from_millis(GRACE),
 	);
 
@@ -509,7 +509,7 @@ async fn graceful_stop_with_job_dropped() {
 
 	// Start graceful stop but don't await the ticket
 	let _stop = job.stop_with_signal(
-		watchexec_signals::Signal::Terminate,
+		watcherder_signals::Signal::Terminate,
 		Duration::from_millis(GRACE),
 	);
 
@@ -545,7 +545,7 @@ async fn graceful_restart() {
 	.await;
 
 	job.restart_with_signal(
-		watchexec_signals::Signal::Terminate,
+		watcherder_signals::Signal::Terminate,
 		Duration::from_millis(GRACE),
 	)
 	.await;
@@ -586,7 +586,7 @@ async fn graceful_stop_beyond_grace() {
 	set_running_child_status(&job, ProcessEnd::Success.into_exitstatus()).await;
 
 	let stop = job.stop_with_signal(
-		watchexec_signals::Signal::User1,
+		watcherder_signals::Signal::User1,
 		Duration::from_millis(GRACE),
 	);
 
@@ -630,7 +630,7 @@ async fn graceful_restart_beyond_grace() {
 	.await;
 
 	let restart = job.restart_with_signal(
-		watchexec_signals::Signal::User1,
+		watcherder_signals::Signal::User1,
 		Duration::from_millis(GRACE),
 	);
 
@@ -719,7 +719,7 @@ async fn try_graceful_restart() {
 	expect_state!(job, CommandState::Pending);
 
 	job.try_restart_with_signal(
-		watchexec_signals::Signal::User1,
+		watcherder_signals::Signal::User1,
 		Duration::from_millis(GRACE),
 	)
 	.await;
@@ -741,7 +741,7 @@ async fn try_graceful_restart() {
 	.await;
 
 	let restart = job.try_restart_with_signal(
-		watchexec_signals::Signal::User1,
+		watcherder_signals::Signal::User1,
 		Duration::from_millis(GRACE),
 	);
 
@@ -834,7 +834,7 @@ async fn try_graceful_restart_beyond_grace() {
 	expect_state!(job, CommandState::Pending);
 
 	job.try_restart_with_signal(
-		watchexec_signals::Signal::User1,
+		watcherder_signals::Signal::User1,
 		Duration::from_millis(GRACE),
 	)
 	.await;
@@ -856,7 +856,7 @@ async fn try_graceful_restart_beyond_grace() {
 	.await;
 
 	let restart = job.try_restart_with_signal(
-		watchexec_signals::Signal::User1,
+		watcherder_signals::Signal::User1,
 		Duration::from_millis(GRACE),
 	);
 

@@ -1,12 +1,12 @@
 use miette::Diagnostic;
 use thiserror::Error;
 use tokio::{sync::mpsc, task::JoinError};
-use watchexec_events::{Event, Priority};
+use watcherder_events::{Event, Priority};
 
 use super::{FsWatcherError, RuntimeError};
 use crate::sources::fs::Watcher;
 
-/// Errors which are not recoverable and stop watchexec execution.
+/// Errors which are not recoverable and stop watcherder execution.
 #[derive(Debug, Diagnostic, Error)]
 #[non_exhaustive]
 pub enum CriticalError {
@@ -17,7 +17,7 @@ pub enum CriticalError {
 	/// For custom critical errors.
 	///
 	/// This should be used for errors by external code which are not covered by the other error
-	/// types; watchexec-internal errors should never use this.
+	/// types; watcherder-internal errors should never use this.
 	#[error("external(critical): {0}")]
 	External(#[from] Box<dyn std::error::Error + Send + Sync>),
 
@@ -53,7 +53,7 @@ pub enum CriticalError {
 	#[error("cannot send event to internal channel: {0}")]
 	EventChannelSend(#[from] async_priority_channel::SendError<(Event, Priority)>),
 
-	/// Error received when joining the main watchexec task.
+	/// Error received when joining the main watcherder task.
 	#[error("main task join: {0}")]
 	MainTaskJoin(#[source] JoinError),
 

@@ -1,5 +1,5 @@
 [package]
-name = "project-origins"
+name = "watcherder-project-origins"
 version = "1.4.4"
 
 authors = ["Félix Saparelli <felix@passcod.name>"]
@@ -7,8 +7,8 @@ license = "Apache-2.0"
 description = "Resolve project origins and kinds from a path"
 keywords = ["project", "origin", "root", "git"]
 
-documentation = "https://docs.rs/project-origins"
-repository = "https://github.com/watchexec/watchexec"
+documentation = "https://docs.rs/watcherder-project-origins"
+repository = "https://github.com/oneschema/watcherder"
 readme = "README.md"
 
 rust-version = "1.58.0"

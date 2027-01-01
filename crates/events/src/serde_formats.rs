@@ -5,7 +5,7 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-use watchexec_signals::Signal;
+use watcherder_signals::Signal;
 
 use crate::{
 	fs::filekind::{

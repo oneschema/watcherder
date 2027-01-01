@@ -9,7 +9,7 @@ use std::{
 };
 
 use tokio::{sync::Mutex, time::sleep};
-use watchexec_events::ProcessEnd;
+use watcherder_events::ProcessEnd;
 
 use crate::command::{Command, Program};
 

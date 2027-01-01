@@ -15,7 +15,7 @@ use nix::unistd::{self, getpgrp, Pid};
 use process_wrap::tokio::CommandWrap;
 use tokio::{select, task::JoinHandle};
 use tracing::{debug, instrument, trace, trace_span, Instrument};
-use watchexec_signals::Signal;
+use watcherder_signals::Signal;
 
 use crate::{
 	command::Command,

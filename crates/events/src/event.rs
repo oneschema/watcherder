@@ -4,14 +4,14 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use watchexec_signals::Signal;
+use watcherder_signals::Signal;
 
 #[cfg(feature = "serde")]
 use crate::serde_formats::{SerdeEvent, SerdeTag};
 
 use crate::{filekind::FileEventKind, FileType, Keyboard, ProcessEnd};
 
-/// An event, as far as watchexec cares about.
+/// An event, as far as watcherder cares about.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(from = "SerdeEvent", into = "SerdeEvent"))]
@@ -102,7 +102,7 @@ pub enum Source {
 	/// Event is time based.
 	Time,
 
-	/// Event is internal to Watchexec.
+	/// Event is internal to Watcherder.
 	Internal,
 }
 

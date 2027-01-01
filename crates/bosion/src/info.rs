@@ -7,7 +7,7 @@ use time::{format_description::FormatItem, macros::format_description, OffsetDat
 
 /// Gathered build-time information
 ///
-/// This struct contains all the information gathered by `bosion`. It is not meant to be used
+/// This struct contains all the information gathered by `watcherder-bosion`. It is not meant to be used
 /// directly under normal circumstances, but is public for documentation purposes and if you wish
 /// to build your own frontend for whatever reason. In that case, note that no effort has been made
 /// to make this usable outside of the build.rs environment.

@@ -1,5 +1,5 @@
 [package]
-name = "bosion"
+name = "watcherder-bosion"
 version = "2.0.2"
 
 authors = ["Félix Saparelli <felix@passcod.name>"]
@@ -7,8 +7,8 @@ license = "Apache-2.0 OR MIT"
 description = "Gather build information for verbose versions flags"
 keywords = ["version", "git", "verbose", "long"]
 
-documentation = "https://docs.rs/bosion"
-repository = "https://github.com/watchexec/watchexec"
+documentation = "https://docs.rs/watcherder-bosion"
+repository = "https://github.com/oneschema/watcherder"
 readme = "README.md"
 
 rust-version = "1.64.0"
@@ -32,8 +32,8 @@ reproducible = []
 
 ### Provide a long_version_with() function to add extra info
 ###
-### Specifically this is std support for the _using_ crate, not for the bosion crate itself. It's
-### assumed that the bosion crate is always std, as it runs in build.rs.
+### Specifically this is std support for the _using_ crate, not for the watcherder-bosion crate itself. It's
+### assumed that the watcherder-bosion crate is always std, as it runs in build.rs.
 std = []
 
 [lints.clippy]

@@ -396,14 +396,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bosion"
-version = "2.0.2"
-dependencies = [
- "flate2",
- "time",
-]
-
-[[package]]
 name = "boxcar"
 version = "0.2.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1799,25 +1791,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ignore-files"
-version = "3.0.8"
-dependencies = [
- "dunce",
- "futures",
- "gix-config",
- "gix-error",
- "ignore",
- "miette",
- "normalize-path",
- "project-origins",
- "radix_trie",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
 name = "indexmap"
 version = "2.14.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2705,17 +2678,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "project-origins"
-version = "1.4.4"
-dependencies = [
- "futures",
- "miette",
- "tokio",
- "tokio-stream",
- "tracing-subscriber",
-]
-
-[[package]]
 name = "prost"
 version = "0.14.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3400,13 +3362,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "test-socketfd"
-version = "0.0.0"
-dependencies = [
- "listenfd",
-]
-
-[[package]]
 name = "textwrap"
 version = "0.16.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4005,7 +3960,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "watchexec"
+name = "watcherder"
 version = "8.4.4"
 dependencies = [
  "async-priority-channel",
@@ -4021,19 +3976,26 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
- "watchexec-events",
- "watchexec-signals",
- "watchexec-supervisor",
+ "watcherder-events",
+ "watcherder-signals",
+ "watcherder-supervisor",
  "windows-sys 0.61.2",
 ]
 
 [[package]]
-name = "watchexec-cli"
+name = "watcherder-bosion"
+version = "2.0.2"
+dependencies = [
+ "flate2",
+ "time",
+]
+
+[[package]]
+name = "watcherder-cli"
 version = "2.8.0"
 dependencies = [
  "argfile",
  "blake3",
- "bosion",
  "chrono",
  "clap",
  "clap_complete",
@@ -4050,7 +4012,6 @@ dependencies = [
  "futures",
  "gander",
  "humantime",
- "ignore-files",
  "indexmap",
  "jaq-core",
  "jaq-json",
@@ -4061,7 +4022,6 @@ dependencies = [
  "nix",
  "notify-rust",
  "pid1",
- "project-origins",
  "rand 0.9.5",
  "serde_json",
  "socket2",
@@ -4073,58 +4033,91 @@ dependencies = [
  "tracing-subscriber",
  "tracing-test",
  "uuid",
- "watchexec",
- "watchexec-events",
- "watchexec-filterer-globset",
- "watchexec-signals",
+ "watcherder",
+ "watcherder-bosion",
+ "watcherder-events",
+ "watcherder-filterer-globset",
+ "watcherder-ignore-files",
+ "watcherder-project-origins",
+ "watcherder-signals",
  "which",
  "windows-sys 0.61.2",
 ]
 
 [[package]]
-name = "watchexec-events"
+name = "watcherder-events"
 version = "6.1.3"
 dependencies = [
  "notify-types",
  "serde",
  "serde_json",
  "snapbox",
- "watchexec-signals",
+ "watcherder-signals",
 ]
 
 [[package]]
-name = "watchexec-filterer-globset"
+name = "watcherder-filterer-globset"
 version = "8.0.6"
 dependencies = [
  "dunce",
  "ignore",
- "ignore-files",
  "normalize-path",
  "tempfile",
  "tokio",
  "tracing",
  "tracing-subscriber",
- "watchexec",
- "watchexec-events",
- "watchexec-filterer-ignore",
+ "watcherder",
+ "watcherder-events",
+ "watcherder-filterer-ignore",
+ "watcherder-ignore-files",
 ]
 
 [[package]]
-name = "watchexec-filterer-ignore"
+name = "watcherder-filterer-ignore"
 version = "7.0.6"
 dependencies = [
  "ignore",
- "ignore-files",
- "project-origins",
  "tokio",
  "tracing",
  "tracing-subscriber",
- "watchexec",
- "watchexec-events",
+ "watcherder",
+ "watcherder-events",
+ "watcherder-ignore-files",
+ "watcherder-project-origins",
 ]
 
 [[package]]
-name = "watchexec-signals"
+name = "watcherder-ignore-files"
+version = "3.0.8"
+dependencies = [
+ "dunce",
+ "futures",
+ "gix-config",
+ "gix-error",
+ "ignore",
+ "miette",
+ "normalize-path",
+ "radix_trie",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "watcherder-project-origins",
+]
+
+[[package]]
+name = "watcherder-project-origins"
+version = "1.4.4"
+dependencies = [
+ "futures",
+ "miette",
+ "tokio",
+ "tokio-stream",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "watcherder-signals"
 version = "5.1.1"
 dependencies = [
  "miette",
@@ -4134,7 +4127,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "watchexec-supervisor"
+name = "watcherder-supervisor"
 version = "6.0.0"
 dependencies = [
  "boxcar",
@@ -4143,8 +4136,15 @@ dependencies = [
  "process-wrap",
  "tokio",
  "tracing",
- "watchexec-events",
- "watchexec-signals",
+ "watcherder-events",
+ "watcherder-signals",
+]
+
+[[package]]
+name = "watcherder-test-socketfd"
+version = "0.0.0"
+dependencies = [
+ "listenfd",
 ]
 
 [[package]]

@@ -22,7 +22,7 @@ use notify_rust::Notification;
 use termcolor::{Color, ColorChoice, ColorSpec, StandardStream, WriteColor};
 use tokio::{process::Command as TokioCommand, time::sleep};
 use tracing::{debug, debug_span, error, instrument, trace, trace_span, warn, Instrument};
-use watchexec::{
+use watcherder::{
 	action::ActionHandler,
 	command::{Command, Program, Shell, SpawnOptions},
 	error::RuntimeError,
@@ -30,8 +30,8 @@ use watchexec::{
 	sources::fs::Watcher,
 	Config, ErrorHook, Id,
 };
-use watchexec_events::{Event, KeyCode, Keyboard, Priority, ProcessEnd, Tag};
-use watchexec_signals::Signal;
+use watcherder_events::{Event, KeyCode, Keyboard, Priority, ProcessEnd, Tag};
+use watcherder_signals::Signal;
 
 use crate::{
 	args::{
@@ -599,7 +599,7 @@ pub fn make_config(args: &Args, state: &State) -> Result<Config> {
 
 				// only filesystem events below here (or empty synthetic events)
 				if action.paths().next().is_none()
-					&& !action.events.iter().any(watchexec_events::Event::is_empty)
+					&& !action.events.iter().any(watcherder_events::Event::is_empty)
 				{
 					debug!("no filesystem or synthetic events, skip without doing more");
 					show_events();
@@ -831,7 +831,7 @@ fn resolve_shell_prog(prog: &str) -> String {
 #[cfg(test)]
 mod on_busy_signal_tests {
 	use super::on_busy_signal;
-	use watchexec_signals::Signal;
+	use watcherder_signals::Signal;
 
 	/// '--stop-signal' documents that it is used by the 'signal' mode of '--on-busy-update'
 	/// "(unless '--signal' is provided)", and '--signal' documents that the signal it names is the
@@ -1358,7 +1358,7 @@ fn test_shell_spec_whitespace_is_trimmed() {
 	use clap::Parser;
 
 	for spec in ["sh ", " sh", "  sh  "] {
-		let args = Args::parse_from(["watchexec", &format!("--shell={spec}"), "echo", "hi"]);
+		let args = Args::parse_from(["watcherder", &format!("--shell={spec}"), "echo", "hi"]);
 		let cmd = interpret_command_args(&args)
 			.unwrap_or_else(|err| panic!("--shell={spec:?} should be usable, got {err:?}"));
 		let Program::Shell { shell, .. } = &cmd.program else {
@@ -1376,7 +1376,7 @@ fn test_shell_spec_whitespace_is_trimmed() {
 	}
 
 	// A whitespace-only shell is an empty shell, not a program named "".
-	let args = Args::parse_from(["watchexec", "--shell=  ", "echo", "hi"]);
+	let args = Args::parse_from(["watcherder", "--shell=  ", "echo", "hi"]);
 	assert!(
 		interpret_command_args(&args).is_err(),
 		"a whitespace-only --shell should error like an empty one"
@@ -1392,7 +1392,7 @@ fn test_shell_spec_that_cannot_resolve_is_an_error_not_a_panic() {
 	use clap::Parser;
 
 	for spec in ["notashell", "@bash", "/usr/bin/definitely-not-a-shell-xyz"] {
-		let args = Args::parse_from(["watchexec", &format!("--shell={spec}"), "echo", "hi"]);
+		let args = Args::parse_from(["watcherder", &format!("--shell={spec}"), "echo", "hi"]);
 		assert!(
 			interpret_command_args(&args).is_err(),
 			"--shell={spec:?} should be a configuration error, not a panic"
@@ -1436,7 +1436,7 @@ fn setup_process(
 ) {
 	if outflags.notify.is_some_and(|m| m.on_start()) {
 		Notification::new()
-			.summary("Watchexec: change detected")
+			.summary("Watcherder: change detected")
 			.body(&format!("Running {command}"))
 			.show()
 			.map_or_else(
@@ -1507,7 +1507,7 @@ fn setup_process(
 			// Send a synthetic event to trigger the action handler to check should_quit
 			// This ensures we quit immediately instead of waiting for the next file event
 			if send_quit_event.load(Ordering::SeqCst) {
-				if let Some(wx) = state_for_event.watchexec.get() {
+				if let Some(wx) = state_for_event.watcherder.get() {
 					debug!("sending synthetic event to trigger quit");
 					if let Err(e) = wx.send_event(Event::default(), Priority::Urgent).await {
 						error!("failed to send synthetic quit event: {e}");
@@ -1556,7 +1556,7 @@ fn end_of_process(
 	if timed_out {
 		if outflags.notify.is_some_and(|m| m.on_end()) {
 			Notification::new()
-				.summary("Watchexec: command timed out")
+				.summary("Watcherder: command timed out")
 				.body(&format!("Command timed out after {duration_display}"))
 				.show()
 				.map_or_else(
@@ -1602,7 +1602,7 @@ fn end_of_process(
 
 	if outflags.notify.is_some_and(|m| m.on_end()) {
 		Notification::new()
-			.summary("Watchexec: command ended")
+			.summary("Watcherder: command ended")
 			.body(&msg)
 			.show()
 			.map_or_else(
@@ -1662,12 +1662,12 @@ fn emit_events_to_command(
 		EmitEvents::File => match emits_to_file(&state.emit_file, &events) {
 			Ok(path) => {
 				envs = Box::new(envs.chain(once(EnvVar {
-					key: "WATCHEXEC_EVENTS_FILE".into(),
+					key: "WATCHERDER_EVENTS_FILE".into(),
 					value: path.into(),
 				})));
 			}
 			Err(err) => {
-				error!("Failed to write WATCHEXEC_EVENTS_FILE, continuing without it: {err}");
+				error!("Failed to write WATCHERDER_EVENTS_FILE, continuing without it: {err}");
 			}
 		},
 		EmitEvents::JsonStdio => match emits_to_json_file(&state.emit_file, &events)
@@ -1683,12 +1683,12 @@ fn emit_events_to_command(
 		EmitEvents::JsonFile => match emits_to_json_file(&state.emit_file, &events) {
 			Ok(path) => {
 				envs = Box::new(envs.chain(once(EnvVar {
-					key: "WATCHEXEC_EVENTS_FILE".into(),
+					key: "WATCHERDER_EVENTS_FILE".into(),
 					value: path.into(),
 				})));
 			}
 			Err(err) => {
-				error!("Failed to write WATCHEXEC_EVENTS_FILE, continuing without it: {err}");
+				error!("Failed to write WATCHERDER_EVENTS_FILE, continuing without it: {err}");
 			}
 		},
 		EmitEvents::None => {}
@@ -1723,6 +1723,6 @@ fn suspend_self() {
 	// process stops here and resumes on SIGCONT; no state is expected to
 	// survive across the stop.
 	if unsafe { libc::raise(libc::SIGSTOP) } != 0 {
-		warn!(error = ?std::io::Error::last_os_error(), "failed to suspend watchexec");
+		warn!(error = ?std::io::Error::last_os_error(), "failed to suspend watcherder");
 	}
 }

@@ -85,24 +85,24 @@ jobs:
             git push
           fi
       - name: Update CLI release metadata
-        if: steps.release-plz.outputs.pr != '' && contains(steps.release-plz.outputs.pr, 'watchexec-cli')
+        if: steps.release-plz.outputs.pr != '' && contains(steps.release-plz.outputs.pr, 'watcherder-cli')
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PLZ_TOKEN }}
           RELEASE_PR: ${{ steps.release-plz.outputs.pr }}
         run: |
           pr_number=$(jq -r '.number' <<< "$RELEASE_PR")
-          version=$(jq -r '.releases[] | select(.package_name == "watchexec-cli") | .version' <<< "$RELEASE_PR")
+          version=$(jq -r '.releases[] | select(.package_name == "watcherder-cli") | .version' <<< "$RELEASE_PR")
           gh pr checkout "$pr_number"
 
           sed -i -E "s/^version: .*/version: \"$version\"/" CITATION.cff
           sed -i -E "s/^date-released: .*/date-released: $(date -u +%F)/" CITATION.cff
-          sed -i -E "s/^([[:space:]]+)version=\"[^\"]+\"/\1version=\"$version.0\"/" crates/cli/watchexec.exe.manifest
+          sed -i -E "s/^([[:space:]]+)version=\"[^\"]+\"/\1version=\"$version.0\"/" crates/cli/watcherder.exe.manifest
           bin/completions --locked
           sudo apt-get update
           sudo apt-get install --yes pandoc
           bin/manpage
 
-          git add CITATION.cff crates/cli/watchexec.exe.manifest completions doc/watchexec.1 doc/watchexec.1.md
+          git add CITATION.cff crates/cli/watcherder.exe.manifest completions doc/watcherder.1 doc/watcherder.1.md
           if ! git diff --cached --quiet; then
             git config user.name github-actions[bot]
             git config user.email 41898282+github-actions[bot]@users.noreply.github.com

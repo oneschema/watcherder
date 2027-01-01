@@ -20,14 +20,14 @@ SIGTTOU is "paused".
 - D2: On a command continuation, the supervisor re-grants the terminal
   foreground iff the grant is not currently held (our own post-grant SIGCONTs
   must not re-trigger) and the controlling terminal's foreground group is
-  either watchexec's own process group (hand over the foreground we hold,
+  either watcherder's own process group (hand over the foreground we hold,
   e.g. after a reclaim) or the command's process group (re-assert after an
   external `fg`-style transfer). Otherwise it logs and does nothing: never
   take the terminal from a foreign group, such as the user's shell after
   `bg`.
 - D3: The same ownership guard applies to the just-in-time grant on
   SIGTTIN/SIGTTOU: grant only from the foreground we hold, or re-assert the
-  command's own. Without the guard, a backgrounded watchexec would steal the
+  command's own. Without the guard, a backgrounded watcherder would steal the
   terminal from whatever group the user is using.
 - D4: Deliberate suspensions (SIGSTOP/SIGTSTP) reclaim the terminal and leave
   the command paused, as in #1138; logs distinguish SIGTSTP (terminal
@@ -35,13 +35,13 @@ SIGTTOU is "paused".
 - D5: Delivery is out of scope by design, not deferred: pausing the command
   must not pause the supervisor, exactly as ^Z on a shell's foreground job
   does not pause the shell. The supervisor's own lifecycle is already handled
-  by existing CLI behaviour: a catchable suspension of watchexec (SIGTSTP) is
-  forwarded to the command group before watchexec suspends itself
-  (`job.signal(TerminalSuspend)` then `suspend_self()`), and watchexec's own
+  by existing CLI behaviour: a catchable suspension of watcherder (SIGTSTP) is
+  forwarded to the command group before watcherder suspends itself
+  (`job.signal(TerminalSuspend)` then `suspend_self()`), and watcherder's own
   continuation is passed on as SIGCONT (`Signal::Continue` events flow
   through the signal map to `job.signal(Continue)`), which the pause watcher
   observes to re-grant the terminal. Uncatchable suspensions (SIGSTOP to
-  watchexec) cannot be forwarded; the command keeps running while watchexec
+  watcherder) cannot be forwarded; the command keeps running while watcherder
   is frozen.
 - D6: The supervisor records the command's pause state (the signal that
   paused it) and manages it during normal operations: stopping or restarting
@@ -70,4 +70,4 @@ SIGTTOU is "paused".
 Unit tests cannot reach the watcher (test builds stub the child); behaviour
 is verified manually under a pty with supervisor debug logging: grant on tty
 touch, reclaim on SIGSTOP/SIGTSTP, re-grant on SIGCONT, and no grant attempts
-while watchexec is backgrounded.
+while watcherder is backgrounded.

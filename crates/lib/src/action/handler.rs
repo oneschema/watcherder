@@ -1,8 +1,8 @@
 use std::{collections::HashMap, path::Path, sync::Arc, time::Duration};
 use tokio::task::JoinHandle;
-use watchexec_events::{Event, FileType, ProcessEnd};
-use watchexec_signals::Signal;
-use watchexec_supervisor::{
+use watcherder_events::{Event, FileType, ProcessEnd};
+use watcherder_signals::Signal;
+use watcherder_supervisor::{
 	command::Command,
 	job::{start_job, Job},
 };
@@ -13,8 +13,8 @@ use super::QuitManner;
 
 /// The environment given to the action handler.
 ///
-/// The action handler is the heart of a Watchexec program. Within, you decide what happens when an
-/// event successfully passes all filters. Watchexec maintains a set of Supervised [`Job`]s, which
+/// The action handler is the heart of a Watcherder program. Within, you decide what happens when an
+/// event successfully passes all filters. Watcherder maintains a set of Supervised [`Job`]s, which
 /// are assigned a unique [`Id`] for lightweight reference. In this action handler, you should
 /// add commands to be supervised with `create_job()`, or find an already-supervised job with
 /// `get_job()` or `list_jobs()`. You can interact with jobs directly via their handles, and can
@@ -22,9 +22,9 @@ use super::QuitManner;
 ///
 /// The action handler is also given the [`Event`]s which triggered the action. These are expected
 /// to be the way to determine what to do with a job. However, in some applications you might not
-/// care about them, and that's fine too: for example, you can build a Watchexec which only does
+/// care about them, and that's fine too: for example, you can build a Watcherder which only does
 /// process supervision, and is triggered entirely by synthetic events. Conversely, you are also not
-/// obligated to use the job handles: you can build a Watchexec which only does something with the
+/// obligated to use the job handles: you can build a Watcherder which only does something with the
 /// events, and never actually starts any processes.
 ///
 /// There are some important considerations to keep in mind when writing an action handler:
@@ -33,14 +33,14 @@ use super::QuitManner;
 ///    This is particularly important when multiple action handlers might be running at the same
 ///    time: they might have incomplete views of the supervisor set.
 ///
-/// 2. The way the action handler communicates with the Watchexec handler is through the return
+/// 2. The way the action handler communicates with the Watcherder handler is through the return
 ///    value of the handler. That is, when you add a job with `create_job()`, the job is not added
-///    to the Watchexec instance's supervisor set until the action handler returns. Similarly, when
+///    to the Watcherder instance's supervisor set until the action handler returns. Similarly, when
 ///    using `quit()`, the quit action is not performed until the action handler returns and the
-///    Watchexec instance is able to see it.
+///    Watcherder instance is able to see it.
 ///
 /// 3. The action handler blocks the action main loop. This means that if you have a long-running
-///    action handler, the Watchexec instance will not be able to process events until the handler
+///    action handler, the Watcherder instance will not be able to process events until the handler
 ///    returns. That will cause events to accumulate and then get dropped once the channel reaches
 ///    capacity, which will impact your ability to receive signals (such as a Ctrl-C), and may spew
 ///    [`EventChannelTrySend` errors](crate::error::RuntimeError::EventChannelTrySend).
@@ -70,7 +70,7 @@ impl Handler {
 	/// Create a new job and return its handle.
 	///
 	/// This starts the [`Job`] immediately, and stores a copy of its handle and [`Id`] in this
-	/// `Action` (and thus in the Watchexec instance, when the action handler returns).
+	/// `Action` (and thus in the Watcherder instance, when the action handler returns).
 	pub fn create_job(&mut self, command: Arc<Command>) -> (Id, Job) {
 		let id = Id::default();
 		let (job, task) = start_job(command);
@@ -88,7 +88,7 @@ impl Handler {
 	/// Get an existing job or create a new one given an Id.
 	///
 	/// This starts the [`Job`] immediately if one with the Id doesn't exist, and stores a copy of
-	/// its handle and [`Id`] in this `Action` (and thus in the Watchexec instance, when the action
+	/// its handle and [`Id`] in this `Action` (and thus in the Watcherder instance, when the action
 	/// handler returns).
 	pub fn get_or_create_job(&mut self, id: Id, command: impl Fn() -> Arc<Command>) -> Job {
 		self.get_job(id)
@@ -103,7 +103,7 @@ impl Handler {
 		self.extant.get(&id).cloned()
 	}
 
-	/// List all jobs currently supervised by Watchexec.
+	/// List all jobs currently supervised by Watcherder.
 	///
 	/// This returns an iterator over all jobs, in no particular order, as of when this handler was
 	/// called.
@@ -111,7 +111,7 @@ impl Handler {
 		self.extant.iter().map(|(id, job)| (*id, job.clone()))
 	}
 
-	/// Shut down the Watchexec instance immediately.
+	/// Shut down the Watcherder instance immediately.
 	///
 	/// This will kill and drop all jobs without waiting on processes, then quit.
 	///
@@ -122,7 +122,7 @@ impl Handler {
 		self.quit = Some(QuitManner::Abort);
 	}
 
-	/// Shut down the Watchexec instance gracefully.
+	/// Shut down the Watcherder instance gracefully.
 	///
 	/// This will send graceful stops to all jobs, wait on them to finish, then reap them and quit.
 	///
@@ -150,7 +150,7 @@ impl Handler {
 	/// An action contains a set of events, and some of those events might relate to watched
 	/// files, and each of *those* events may have one or more paths that were affected.
 	/// To hide this complexity this method just provides any and all paths in the event,
-	/// along with the type of file at that path, if Watchexec knows that.
+	/// along with the type of file at that path, if Watcherder knows that.
 	pub fn paths(&self) -> impl Iterator<Item = (&Path, Option<&FileType>)> + '_ {
 		self.events.iter().flat_map(Event::paths)
 	}

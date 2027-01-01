@@ -1,13 +1,13 @@
 mod helpers;
 use helpers::globset::*;
-use ignore_files::IgnoreFile;
 use std::{
 	ffi::OsString,
 	io::Write,
 	path::{Path, PathBuf},
 };
-use watchexec::filter::Filterer;
-use watchexec_filterer_globset::GlobsetFilterer;
+use watcherder::filter::Filterer;
+use watcherder_filterer_globset::GlobsetFilterer;
+use watcherder_ignore_files::IgnoreFile;
 
 fn assert_source_dir(filterer: &impl Filterer, path: &str, pass: bool) {
 	let origin = std::fs::canonicalize(".").unwrap();
@@ -148,7 +148,7 @@ async fn out_of_origin_paths_do_not_match_external_ancestors() {
 
 #[tokio::test]
 async fn direct_whitelist_normalises_constructor_and_event_aliases() {
-	use watchexec_events::{Event, FileType, Tag};
+	use watcherder_events::{Event, FileType, Tag};
 
 	let origin = std::fs::canonicalize(".").unwrap();
 	let whitelisted = origin.join("first").join("..").join("watched");
@@ -168,7 +168,7 @@ async fn direct_whitelist_normalises_constructor_and_event_aliases() {
 
 #[tokio::test]
 async fn direct_positive_filter_normalises_lexical_event_alias() {
-	use watchexec_events::{Event, FileType, Tag};
+	use watcherder_events::{Event, FileType, Tag};
 
 	let origin = dunce::canonicalize(".").unwrap();
 	let emitted = origin
@@ -192,7 +192,7 @@ async fn direct_positive_filter_normalises_lexical_event_alias() {
 #[cfg(windows)]
 #[tokio::test]
 async fn direct_whitelist_simplifies_verbatim_windows_path() {
-	use watchexec_events::{Event, FileType, Tag};
+	use watcherder_events::{Event, FileType, Tag};
 
 	let origin = dunce::canonicalize(".").unwrap();
 	let emitted = origin.join("watched");
@@ -212,7 +212,7 @@ async fn direct_whitelist_simplifies_verbatim_windows_path() {
 #[cfg(windows)]
 #[tokio::test]
 async fn direct_positive_filter_simplifies_verbatim_windows_path() {
-	use watchexec_events::{Event, FileType, Tag};
+	use watcherder_events::{Event, FileType, Tag};
 
 	let origin = dunce::canonicalize(".").unwrap();
 	let emitted = origin.join("watched").join("main.rs");
@@ -590,8 +590,8 @@ async fn extensions_fail_extensionless() {
 
 #[tokio::test]
 async fn multipath_allow_on_any_one_pass() {
-	use watchexec::filter::Filterer;
-	use watchexec_events::{Event, FileType, Tag};
+	use watcherder::filter::Filterer;
+	use watcherder_events::{Event, FileType, Tag};
 
 	let filterer = filt(&[], &[], &[], &["py"], &[]).await;
 	let origin = tokio::fs::canonicalize(".").await.unwrap();
@@ -626,7 +626,7 @@ async fn extensions_and_filters_glob() {
 	filterer.file_does_pass("qux.css");
 	filterer.file_doesnt_pass("nope.py");
 
-	// Watchexec 1.x buggy behaviour, should not pass
+	// Watcherder 1.x buggy behaviour, should not pass
 	#[cfg(unix)]
 	filterer.file_does_pass("justfile");
 }
@@ -649,15 +649,15 @@ async fn leading_single_glob_file() {
 	filterer.file_doesnt_pass("notfile");
 	filterer.file_doesnt_pass("not/thisfile");
 
-	// Watchexec 1.x buggy behaviour, should not pass
+	// Watcherder 1.x buggy behaviour, should not pass
 	#[cfg(unix)]
 	filterer.file_does_pass("justfile");
 }
 
 #[tokio::test]
 async fn nonpath_event_passes() {
-	use watchexec::filter::Filterer;
-	use watchexec_events::{Event, Source, Tag};
+	use watcherder::filter::Filterer;
+	use watcherder_events::{Event, Source, Tag};
 
 	let filterer = filt(&[], &[], &[], &["py"], &[]).await;
 

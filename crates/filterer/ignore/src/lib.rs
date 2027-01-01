@@ -1,13 +1,15 @@
-//! A Watchexec Filterer implementation for ignore files.
+//! A Watcherder Filterer implementation for ignore files.
 //!
 //! This filterer is meant to be used as a backing filterer inside a more complex or complete
 //! filterer, and not as a standalone filterer.
 //!
-//! This is a fairly simple wrapper around the [`ignore_files`] crate, which is probably where you
-//! want to look for any detail or to use this outside of Watchexec.
+//! This is a fairly simple wrapper around the [`watcherder_ignore_files`] crate, which is probably where you
+//! want to look for any detail or to use this outside of Watcherder.
 
-#![doc(html_favicon_url = "https://watchexec.github.io/logo:watchexec.svg")]
-#![doc(html_logo_url = "https://watchexec.github.io/logo:watchexec.svg")]
+#![doc(
+	html_favicon_url = "https://raw.githubusercontent.com/oneschema/watcherder/main/doc/logo.svg"
+)]
+#![doc(html_logo_url = "https://raw.githubusercontent.com/oneschema/watcherder/main/doc/logo.svg")]
 #![warn(clippy::unwrap_used, missing_docs)]
 #![cfg_attr(not(test), warn(unused_crate_dependencies))]
 #![deny(rust_2018_idioms)]
@@ -15,12 +17,12 @@
 use std::path::Path;
 
 use ignore::Match;
-use ignore_files::IgnoreFilter;
 use tracing::{trace, trace_span};
-use watchexec::{error::RuntimeError, filter::Filterer};
-use watchexec_events::{Event, FileType, Priority};
+use watcherder::{error::RuntimeError, filter::Filterer};
+use watcherder_events::{Event, FileType, Priority};
+use watcherder_ignore_files::IgnoreFilter;
 
-/// A Watchexec [`Filterer`] implementation for [`IgnoreFilter`].
+/// A Watcherder [`Filterer`] implementation for [`IgnoreFilter`].
 ///
 /// It applies the same top-down ignore semantics to source directories and events. Ignore files are
 /// not monitored or rediscovered by this wrapper; update or replace the inner filter explicitly.

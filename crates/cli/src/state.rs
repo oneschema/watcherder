@@ -6,7 +6,7 @@ use std::{
 	sync::{atomic::AtomicBool, Arc, Mutex, OnceLock},
 };
 
-use watchexec::Watchexec;
+use watcherder::Watcherder;
 
 use miette::{IntoDiagnostic, Result};
 use tempfile::NamedTempFile;
@@ -32,7 +32,7 @@ pub async fn new(args: &Args) -> Result<State> {
 		socket_set,
 		exit_code: Mutex::new(ExitCode::SUCCESS),
 		watchgoose_failed: AtomicBool::new(false),
-		watchexec: OnceLock::new(),
+		watcherder: OnceLock::new(),
 	}))
 }
 
@@ -42,9 +42,9 @@ pub struct InnerState {
 	pub socket_set: Option<SocketSet>,
 	pub exit_code: Mutex<ExitCode>,
 	pub watchgoose_failed: AtomicBool,
-	/// Reference to the Watchexec instance, set after creation.
+	/// Reference to the Watcherder instance, set after creation.
 	/// Used to send synthetic events (e.g., to trigger immediate quit on error).
-	pub watchexec: OnceLock<Arc<Watchexec>>,
+	pub watcherder: OnceLock<Arc<Watcherder>>,
 }
 
 #[derive(Debug, Default)]
@@ -54,7 +54,7 @@ impl RotatingTempFile {
 	pub fn rotate(&self) -> Result<()> {
 		// implicitly drops the old file
 		*self.0.lock().unwrap() = Some(
-			if let Some(dir) = var_os("WATCHEXEC_TMPDIR") {
+			if let Some(dir) = var_os("WATCHERDER_TMPDIR") {
 				NamedTempFile::new_in(dir)
 			} else {
 				NamedTempFile::new()

@@ -4,7 +4,7 @@ use std::path::Path;
 
 use helpers::ignore_tests::*;
 use ignore::Match;
-use ignore_files::IgnoreFilter;
+use watcherder_ignore_files::IgnoreFilter;
 
 fn path_is_ignored(filter: &IgnoreFilter, path: &Path, is_dir: bool) -> bool {
 	matches!(

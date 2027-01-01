@@ -10,7 +10,7 @@ use std::{
 };
 
 use process_wrap::tokio::CommandWrap;
-use watchexec_signals::Signal;
+use watcherder_signals::Signal;
 
 use crate::{command::Command, errors::SyncIoError, flag::Flag};
 
@@ -266,8 +266,8 @@ impl Job {
 	/// ```compile_fail
 	/// # use std::sync::Arc;
 	/// # use tokio::sync::mpsc;
-	/// # use watchexec_supervisor::command::{Command, Program};
-	/// # use watchexec_supervisor::job::{CommandState, start_job};
+	/// # use watcherder_supervisor::command::{Command, Program};
+	/// # use watcherder_supervisor::job::{CommandState, start_job};
 	/// #
 	/// # let (job, _task) = start_job(Arc::new(Command { program: Program::Exec { prog: "/bin/date".into(), args: Vec::new() }.into(), options: Default::default() }));
 	/// let (channel, receiver) = mpsc::channel(10);
@@ -283,8 +283,8 @@ impl Job {
 	/// ```no_run
 	/// # use std::sync::Arc;
 	/// # use tokio::sync::mpsc;
-	/// # use watchexec_supervisor::command::{Command, Program};
-	/// # use watchexec_supervisor::job::{CommandState, start_job};
+	/// # use watcherder_supervisor::command::{Command, Program};
+	/// # use watcherder_supervisor::job::{CommandState, start_job};
 	/// #
 	/// # let (job, _task) = start_job(Arc::new(Command { program: Program::Exec { prog: "/bin/date".into(), args: Vec::new() }.into(), options: Default::default() }));
 	/// let (channel, receiver) = mpsc::channel(10);

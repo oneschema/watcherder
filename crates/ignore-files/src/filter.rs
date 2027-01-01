@@ -453,7 +453,7 @@ impl IgnoreFilter {
 	///
 	/// Returns `false` if the folder should be ignored.
 	///
-	/// Note that this is a slightly different implementation than watchexec's Filterer trait, as
+	/// Note that this is a slightly different implementation than watcherder's Filterer trait, as
 	/// the latter handles events with multiple associated paths.
 	pub fn check_dir(&self, path: &Path) -> bool {
 		let _span = trace_span!("check_dir", ?path).entered();

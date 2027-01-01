@@ -3,16 +3,16 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use ignore_files::IgnoreFile;
-use watchexec::{error::RuntimeError, filter::Filterer};
-use watchexec_events::{Event, FileType, Priority, Tag};
-use watchexec_filterer_globset::GlobsetFilterer;
-use watchexec_filterer_ignore::IgnoreFilterer;
+use watcherder::{error::RuntimeError, filter::Filterer};
+use watcherder_events::{Event, FileType, Priority, Tag};
+use watcherder_filterer_globset::GlobsetFilterer;
+use watcherder_filterer_ignore::IgnoreFilterer;
+use watcherder_ignore_files::IgnoreFile;
 
 pub mod globset {
 	pub use super::globset_filt as filt;
 	pub use super::PathHarness;
-	pub use watchexec_events::Priority;
+	pub use watcherder_events::Priority;
 }
 
 pub trait PathHarness: Filterer {

@@ -8,7 +8,7 @@ use clap::{
 use miette::Result;
 
 use tracing::warn;
-use watchexec_signals::Signal;
+use watcherder_signals::Signal;
 
 use super::{command::CommandArgs, filtering::FilteringArgs, TimeSpan, OPTSET_EVENTS};
 
@@ -70,19 +70,19 @@ pub struct EventsArgs {
 	/// Translate signals from the OS to signals to send to the command
 	///
 	/// Takes a pair of signal names, separated by a colon, such as "TERM:INT" to map SIGTERM to
-	/// SIGINT. The first signal is the one received by watchexec, and the second is the one sent to
+	/// SIGINT. The first signal is the one received by watcherder, and the second is the one sent to
 	/// the command. The second can be omitted to discard the first signal, such as "TERM:" to
 	/// not do anything on SIGTERM.
 	///
-	/// If SIGINT or SIGTERM are mapped, then they no longer quit Watchexec. Besides making it hard
-	/// to quit Watchexec itself, this is useful to send pass a Ctrl-C to the command without also
-	/// terminating Watchexec and the underlying program with it, e.g. with "INT:INT".
+	/// If SIGINT or SIGTERM are mapped, then they no longer quit Watcherder. Besides making it hard
+	/// to quit Watcherder itself, this is useful to send pass a Ctrl-C to the command without also
+	/// terminating Watcherder and the underlying program with it, e.g. with "INT:INT".
 	///
 	/// This option can be specified multiple times to map multiple signals.
 	///
 	/// Signal syntax is case-insensitive for short names (like "TERM", "USR2") and long names (like
 	/// "SIGKILL", "SIGHUP"). Signal numbers are also supported (like "15", "31"). On Windows, the
-	/// forms "STOP", "CTRL+C", and "CTRL+BREAK" are also supported to receive, but Watchexec cannot
+	/// forms "STOP", "CTRL+C", and "CTRL+BREAK" are also supported to receive, but Watcherder cannot
 	/// yet deliver other "signals" than a STOP.
 	#[arg(
 		long = "map-signal",
@@ -95,9 +95,9 @@ pub struct EventsArgs {
 
 	/// Time to wait for new events before taking action
 	///
-	/// When an event is received, Watchexec will wait for up to this amount of time before handling
+	/// When an event is received, Watcherder will wait for up to this amount of time before handling
 	/// it (such as running the command). This is essential as what you might perceive as a single
-	/// change may actually emit many events, and without this behaviour, Watchexec would run much
+	/// change may actually emit many events, and without this behaviour, Watcherder would run much
 	/// too often. Additionally, it's not infrequent that file writes are not atomic, and each write
 	/// may emit an event, so this is a good way to avoid running a command while a file is
 	/// partially written.
@@ -122,7 +122,7 @@ pub struct EventsArgs {
 
 	/// Exit when stdin closes
 	///
-	/// This watches the stdin file descriptor for EOF, and exits Watchexec gracefully when it is
+	/// This watches the stdin file descriptor for EOF, and exits Watcherder gracefully when it is
 	/// closed. This is used by some process managers to avoid leaving zombie processes around.
 	#[arg(
 		long,
@@ -133,7 +133,7 @@ pub struct EventsArgs {
 
 	/// Respond to keypresses to quit, restart, stop, or pause
 	///
-	/// In interactive mode, Watchexec listens for keypresses and responds to them. Currently
+	/// In interactive mode, Watcherder listens for keypresses and responds to them. Currently
 	/// supported keys are: 'r' to restart the command, 's' to stop the running command, 'p' to
 	/// toggle pausing the watch, and 'q' to quit. This requires a terminal (TTY) and puts stdin
 	/// into raw mode, so the child process will not receive stdin input.
@@ -147,11 +147,11 @@ pub struct EventsArgs {
 
 	/// Exit when the command has an error
 	///
-	/// By default, Watchexec will continue to watch and re-run the command after the command
+	/// By default, Watcherder will continue to watch and re-run the command after the command
 	/// exits, regardless of its exit status. With this option, it will instead exit when the
 	/// command completes with any non-success exit status.
 	///
-	/// This is useful when running Watchexec in a process manager or container, where you want
+	/// This is useful when running Watcherder in a process manager or container, where you want
 	/// the container to restart when the command fails rather than hang waiting for file changes.
 	#[arg(
 		long,
@@ -162,7 +162,7 @@ pub struct EventsArgs {
 
 	/// Wait until first change before running command
 	///
-	/// By default, Watchexec will run the command once immediately. With this option, it will
+	/// By default, Watcherder will run the command once immediately. With this option, it will
 	/// instead wait until an event is detected before running the command as normal.
 	#[arg(
 		long,
@@ -174,8 +174,8 @@ pub struct EventsArgs {
 
 	/// Poll for filesystem changes
 	///
-	/// By default, and where available, Watchexec uses the operating system's native file system
-	/// watching capabilities. This option disables that and instead uses a polling mechanism, which
+	/// With '--backend notify', Watcherder uses the operating system's native file system watching
+	/// capabilities where available. This option uses a polling mechanism instead, which
 	/// is less efficient but can work around issues with some file systems (like network shares) or
 	/// edge cases.
 	///
@@ -197,7 +197,7 @@ pub struct EventsArgs {
 
 	/// Configure event emission
 	///
-	/// Watchexec can emit event information when running a command, which can be used by the child
+	/// Watcherder can emit event information when running a command, which can be used by the child
 	/// process to target specific changed files.
 	///
 	/// One thing to take care with is assuming inherent behaviour where there is only chance.
@@ -216,10 +216,10 @@ pub struct EventsArgs {
 	/// The 'stdio' and 'file' modes are text-based: 'stdio' writes absolute paths to the stdin of
 	/// the command, one per line, each prefixed with `create:`, `remove:`, `rename:`, `modify:`,
 	/// or `other:`, then closes the handle; 'file' writes the same thing to a temporary file, and
-	/// its path is given with the $WATCHEXEC_EVENTS_FILE environment variable.
+	/// its path is given with the $WATCHERDER_EVENTS_FILE environment variable.
 	///
 	/// There are also two JSON modes, which are based on JSON objects and can represent the full
-	/// set of events Watchexec handles. Here's an example of a folder being created on Linux:
+	/// set of events Watcherder handles. Here's an example of a folder being created on Linux:
 	///
 	/// ```json
 	///   {
@@ -261,7 +261,7 @@ pub struct EventsArgs {
 	///       + `keycode`. Currently only the value 'eof' is supported.
 	///     * 'process', for events caused by processes:
 	///       + `pid`, the process ID.
-	///     * 'signal', for signals sent to Watchexec:
+	///     * 'signal', for signals sent to Watcherder:
 	///       + `signal`, the normalised signal name ('hangup', 'interrupt', 'quit', 'terminate', 'user1', 'user2').
 	///     * 'completion', for when a command ends:
 	///       + `disposition`, the exit disposition ('success', 'error', 'signal', 'stop', 'exception', 'continued').
@@ -270,21 +270,21 @@ pub struct EventsArgs {
 	///
 	/// The 'json-stdio' mode will emit JSON events to the standard input of the command, one per
 	/// line, then close stdin. The 'json-file' mode will create a temporary file, write the
-	/// events to it, and provide the path to the file with the $WATCHEXEC_EVENTS_FILE
+	/// events to it, and provide the path to the file with the $WATCHERDER_EVENTS_FILE
 	/// environment variable.
 	///
 	/// Finally, the 'environment' mode was the default until 2.0. It sets environment variables
 	/// with the paths of the affected files, for filesystem events:
 	///
-	/// $WATCHEXEC_COMMON_PATH is set to the longest common path of all of the below variables,
+	/// $WATCHERDER_COMMON_PATH is set to the longest common path of all of the below variables,
 	/// and so should be prepended to each path to obtain the full/real path. Then:
 	///
-	///   - $WATCHEXEC_CREATED_PATH is set when files/folders were created
-	///   - $WATCHEXEC_REMOVED_PATH is set when files/folders were removed
-	///   - $WATCHEXEC_RENAMED_PATH is set when files/folders were renamed
-	///   - $WATCHEXEC_WRITTEN_PATH is set when files/folders were modified
-	///   - $WATCHEXEC_META_CHANGED_PATH is set when files/folders' metadata were modified
-	///   - $WATCHEXEC_OTHERWISE_CHANGED_PATH is set for every other kind of pathed event
+	///   - $WATCHERDER_CREATED_PATH is set when files/folders were created
+	///   - $WATCHERDER_REMOVED_PATH is set when files/folders were removed
+	///   - $WATCHERDER_RENAMED_PATH is set when files/folders were renamed
+	///   - $WATCHERDER_WRITTEN_PATH is set when files/folders were modified
+	///   - $WATCHERDER_META_CHANGED_PATH is set when files/folders' metadata were modified
+	///   - $WATCHERDER_OTHERWISE_CHANGED_PATH is set for every other kind of pathed event
 	///
 	/// Multiple paths are separated by the system path separator, ';' on Windows and ':' on unix.
 	/// Within each variable, paths are deduplicated and sorted in binary order (i.e. neither
@@ -293,7 +293,7 @@ pub struct EventsArgs {
 	/// This is the legacy mode, is deprecated, and will be removed in the future. The environment
 	/// is a very restricted space, while also limited in what it can usefully represent. Large
 	/// numbers of files will either cause the environment to be truncated, or may error or crash
-	/// the process entirely. The $WATCHEXEC_COMMON_PATH is also unintuitive, as demonstrated by the
+	/// the process entirely. The $WATCHERDER_COMMON_PATH is also unintuitive, as demonstrated by the
 	/// multiple confused queries that have landed in my inbox over the years.
 	#[arg(
 		long,
@@ -450,7 +450,7 @@ mod tests {
 
 	fn parse_map_signal(value: &str) -> Result<Vec<SignalMapping>, String> {
 		super::super::Args::command()
-			.try_get_matches_from(["watchexec", "--map-signal", value, "true"])
+			.try_get_matches_from(["watcherder", "--map-signal", value, "true"])
 			.map(|matches| {
 				matches
 					.get_many::<SignalMapping>("signal_map")

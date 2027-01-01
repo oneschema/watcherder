@@ -6,7 +6,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use watchexec_events::{Event, FileType, Tag};
+use watcherder_events::{Event, FileType, Tag};
 
 /// The separator for paths used in environment variables.
 #[cfg(unix)]

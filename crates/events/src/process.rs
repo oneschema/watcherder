@@ -3,7 +3,7 @@ use std::{
 	process::ExitStatus,
 };
 
-use watchexec_signals::Signal;
+use watcherder_signals::Signal;
 
 /// The end status of a process.
 ///

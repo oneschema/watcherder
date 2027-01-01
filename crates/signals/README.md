@@ -1,17 +1,17 @@
-# watchexec-signals
+# watcherder-signals
 
-_Watchexec's signal type._
+_Watcherder's signal type._
 
 - **[API documentation][docs]**.
 - Licensed under [Apache 2.0][license] or [MIT](https://passcod.mit-license.org).
 - Status: maintained.
 
-[docs]: https://docs.rs/watchexec-signals
+[docs]: https://docs.rs/watcherder-signals
 [license]: ../../LICENSE
 
 ```rust
 use std::str::FromStr;
-use watchexec_signals::Signal;
+use watcherder_signals::Signal;
 
 fn main() {
     assert_eq!(Signal::from_str("SIGINT").unwrap(), Signal::Interrupt);

@@ -3,11 +3,11 @@
 use std::num::{NonZeroI32, NonZeroI64};
 
 use snapbox::{assert_data_eq, file};
-use watchexec_events::{
+use watcherder_events::{
 	filekind::{CreateKind, FileEventKind as EventKind, ModifyKind, RemoveKind, RenameMode},
 	Event, FileType, Keyboard, ProcessEnd, Source, Tag,
 };
-use watchexec_signals::Signal;
+use watcherder_signals::Signal;
 
 fn parse_file(path: &str) -> Vec<Event> {
 	serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()

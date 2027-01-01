@@ -1,19 +1,19 @@
 use std::sync::Arc;
 
 use miette::{IntoDiagnostic, Result};
-use watchexec::{
+use watcherder::{
 	command::{Command, Program, SpawnOptions},
 	job::CommandState,
-	Id, Watchexec,
+	Id, Watcherder,
 };
-use watchexec_events::{Event, Priority, ProcessEnd};
-use watchexec_signals::Signal;
+use watcherder_events::{Event, Priority, ProcessEnd};
+use watcherder_signals::Signal;
 
 #[tokio::main]
 async fn main() -> Result<()> {
 	let build_id = Id::default();
 	let run_id = Id::default();
-	let wx = Watchexec::new_async(move |mut action| {
+	let wx = Watcherder::new_async(move |mut action| {
 		Box::new(async move {
 			if action.signals().any(|sig| sig == Signal::Interrupt) {
 				eprintln!("[Quitting...]");
@@ -78,7 +78,7 @@ async fn main() -> Result<()> {
 	// and watch all files in cli src
 	wx.config.pathset(["crates/cli/src"]);
 
-	// then keep running until Watchexec quits!
+	// then keep running until Watcherder quits!
 	let _ = main.await.into_diagnostic()?;
 	Ok(())
 }

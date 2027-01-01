@@ -2,15 +2,15 @@ use std::time::Duration;
 
 use miette::Result;
 use tokio::time::sleep;
-use watchexec::{ErrorHook, Watchexec};
+use watcherder::{ErrorHook, Watcherder};
 
 #[tokio::main]
 async fn main() -> Result<()> {
 	tracing_subscriber::fmt::init();
 
-	let wx = Watchexec::default();
+	let wx = Watcherder::default();
 	wx.config.on_error(|err: ErrorHook| {
-		eprintln!("Watchexec Runtime Error: {}", err.error);
+		eprintln!("Watcherder Runtime Error: {}", err.error);
 	});
 	wx.main();
 

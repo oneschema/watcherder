@@ -1,5 +1,5 @@
 [package]
-name = "bosion-example-clap"
+name = "watcherder-bosion-example-clap"
 version = "0.1.0"
 publish = false
 edition = "2021"
@@ -10,7 +10,7 @@ edition = "2021"
 default = ["foo"]
 foo = []
 
-[build-dependencies.bosion]
+[build-dependencies.watcherder-bosion]
 version = "*"
 path = "../.."
 

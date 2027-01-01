@@ -1,14 +1,14 @@
 [package]
-name = "watchexec-signals"
+name = "watcherder-signals"
 version = "5.1.1"
 
 authors = ["Félix Saparelli <felix@passcod.name>"]
 license = "Apache-2.0 OR MIT"
-description = "Watchexec's signal types"
-keywords = ["watchexec", "signal"]
+description = "Watcherder's signal types"
+keywords = ["watcherder", "signal"]
 
-documentation = "https://docs.rs/watchexec-signals"
-repository = "https://github.com/watchexec/watchexec"
+documentation = "https://docs.rs/watcherder-signals"
+repository = "https://github.com/oneschema/watcherder"
 readme = "README.md"
 
 rust-version = "1.61.0"

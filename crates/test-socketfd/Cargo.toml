@@ -1,5 +1,5 @@
 [package]
-name = "test-socketfd"
+name = "watcherder-test-socketfd"
 version = "0.0.0"
 publish = false
 

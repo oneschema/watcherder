@@ -2,7 +2,7 @@
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
 	<assemblyIdentity
 		type="win32"
-		name="Watchexec.Cli.watchexec"
+		name="Watcherder.Cli.watcherder"
 		version="2.8.0.0"
 	/>
 

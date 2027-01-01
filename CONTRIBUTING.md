@@ -10,12 +10,12 @@ Maintainers:
 
 There are a few anti goals:
 
-- Calling watchexec is to be a **simple** exercise that remains intuitive. As a specific point, it
+- Calling watcherder is to be a **simple** exercise that remains intuitive. As a specific point, it
   should not involve any piping or require xargs.
 
-- Watchexec will not be tied to any particular ecosystem or language. Projects that themselves use
-  watchexec (the library) can be focused on a particular domain (for example Cargo Watch for Rust),
-  but watchexec itself will remain generic, usable for any purpose.
+- Watcherder will not be tied to any particular ecosystem or language. Projects that themselves use
+  watcherder (the library) can be focused on a particular domain (for example Cargo Watch for Rust),
+  but watcherder itself will remain generic, usable for any purpose.
 
 
 ## Debugging
@@ -23,7 +23,7 @@ There are a few anti goals:
 To enable verbose logging in tests, run with:
 
 ```console
-$ env WATCHEXEC_LOG=watchexec=trace,info RUST_TEST_THREADS=1 RUST_NOCAPTURE=1 cargo test --test testfile -- testname
+$ env WATCHERDER_LOG=watcherder=trace,info RUST_TEST_THREADS=1 RUST_NOCAPTURE=1 cargo test --test testfile -- testname
 ```
 
 To use [Tokio Console](https://github.com/tokio-rs/console):
@@ -55,13 +55,13 @@ Each workspace crate must configure crates.io trusted publishing for this reposi
 
 ## Overview
 
-The architecture of watchexec is roughly:
+The architecture of watcherder is roughly:
 
 - sources gather events
 - events are debounced and filtered
 - event(s) make it through the debounce/filters and trigger an "action"
 - `on_action` handler is called, returning an `Outcome`
-- outcome is processed into managing the command that watchexec is running
+- outcome is processed into managing the command that watcherder is running
   - outcome can also be to exit
 - when a command is started, the `on_pre_spawn` and `on_post_spawn` handlers are called
 - commands are also a source of events, so e.g. "command has finished" is handled by `on_action`
@@ -90,7 +90,7 @@ These are generic guides for implementing specific bits of functionality.
   config](https://github.com/watchexec/watchexec/blob/main/crates/lib/src/config.rs) which
   configures the most common usecase.
 
-- because watchexec is reconfigurable, in the worker you'll need to react to config changes. Look at
+- because watcherder is reconfigurable, in the worker you'll need to react to config changes. Look at
   how the [fs worker does it](https://github.com/watchexec/watchexec/blob/main/crates/lib/src/fs.rs)
   for reference.
 

@@ -1,5 +1,5 @@
 use std::io::{stdin, Result};
-use watchexec_events::Event;
+use watcherder_events::Event;
 
 fn main() -> Result<()> {
 	for line in stdin().lines() {

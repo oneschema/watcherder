@@ -1,10 +1,10 @@
-//! Watchexec's process supervisor.
+//! Watcherder's process supervisor.
 //!
-//! This crate implements the process supervisor for Watchexec. It is responsible for spawning and
+//! This crate implements the process supervisor for Watcherder. It is responsible for spawning and
 //! managing processes, and for sending events to them.
 //!
 //! You may use this crate to implement your own process supervisor, but keep in mind its direction
-//! will always primarily be driven by the needs of Watchexec itself.
+//! will always primarily be driven by the needs of Watcherder itself.
 //!
 //! # Usage
 //!
@@ -44,9 +44,9 @@
 //! ```no_run
 //! # #[tokio::main(flavor = "current_thread")] async fn main() { // single-threaded for doctest only
 //! # use std::sync::Arc;
-//! # use watchexec_supervisor::Signal;
-//! # use watchexec_supervisor::command::{Command, Program};
-//! # use watchexec_supervisor::job::{CommandState, start_job};
+//! # use watcherder_supervisor::Signal;
+//! # use watcherder_supervisor::command::{Command, Program};
+//! # use watcherder_supervisor::job::{CommandState, start_job};
 //! #
 //! # let (job, task) = start_job(Arc::new(Command { program: Program::Exec { prog: "/bin/date".into(), args: Vec::new() }.into(), options: Default::default() }));
 //! #
@@ -62,9 +62,9 @@
 //! ```no_run
 //! # #[tokio::main(flavor = "current_thread")] async fn main() { // single-threaded for doctest only
 //! # use std::sync::Arc;
-//! # use watchexec_supervisor::Signal;
-//! # use watchexec_supervisor::command::{Command, Program};
-//! # use watchexec_supervisor::job::{CommandState, start_job};
+//! # use watcherder_supervisor::Signal;
+//! # use watcherder_supervisor::command::{Command, Program};
+//! # use watcherder_supervisor::job::{CommandState, start_job};
 //! #
 //! # let (job, task) = start_job(Arc::new(Command { program: Program::Exec { prog: "/bin/date".into(), args: Vec::new() }.into(), options: Default::default() }));
 //! #
@@ -82,9 +82,9 @@
 //! # use std::sync::Arc;
 //! # use std::time::Duration;
 //! # use tokio::time::sleep;
-//! # use watchexec_supervisor::Signal;
-//! # use watchexec_supervisor::command::{Command, Program};
-//! # use watchexec_supervisor::job::{CommandState, start_job};
+//! # use watcherder_supervisor::Signal;
+//! # use watcherder_supervisor::command::{Command, Program};
+//! # use watcherder_supervisor::job::{CommandState, start_job};
 //! #
 //! # let (job, task) = start_job(Arc::new(Command { program: Program::Exec { prog: "/bin/date".into(), args: Vec::new() }.into(), options: Default::default() }));
 //! #
@@ -108,9 +108,9 @@
 //! ```no_run
 //! # #[tokio::main(flavor = "current_thread")] async fn main() { // single-threaded for doctest only
 //! # use std::sync::Arc;
-//! use watchexec_supervisor::Signal;
-//! use watchexec_supervisor::command::{Command, Program};
-//! use watchexec_supervisor::job::{CommandState, start_job};
+//! use watcherder_supervisor::Signal;
+//! use watcherder_supervisor::command::{Command, Program};
+//! use watcherder_supervisor::job::{CommandState, start_job};
 //!
 //! let (job, task) = start_job(Arc::new(Command {
 //!     program: Program::Exec {
@@ -130,16 +130,18 @@
 //! # }
 //! ```
 
-#![doc(html_favicon_url = "https://watchexec.github.io/logo:watchexec.svg")]
-#![doc(html_logo_url = "https://watchexec.github.io/logo:watchexec.svg")]
+#![doc(
+	html_favicon_url = "https://raw.githubusercontent.com/oneschema/watcherder/main/doc/logo.svg"
+)]
+#![doc(html_logo_url = "https://raw.githubusercontent.com/oneschema/watcherder/main/doc/logo.svg")]
 #![warn(clippy::unwrap_used, missing_docs, rustdoc::unescaped_backticks)]
 #![cfg_attr(not(test), warn(unused_crate_dependencies))]
 #![deny(rust_2018_idioms)]
 
 #[doc(no_inline)]
-pub use watchexec_events::ProcessEnd;
+pub use watcherder_events::ProcessEnd;
 #[doc(no_inline)]
-pub use watchexec_signals::Signal;
+pub use watcherder_signals::Signal;
 
 pub mod command;
 pub mod errors;

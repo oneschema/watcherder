@@ -140,7 +140,7 @@ jobs:
 
     env:
       version: ${{ needs.info.outputs.cli_version }}
-      dst: watchexec-${{ needs.info.outputs.cli_version }}-${{ matrix.target }}
+      dst: watcherder-${{ needs.info.outputs.cli_version }}-${{ matrix.target }}
 
     steps:
       - uses: actions/checkout@v7
@@ -201,7 +201,7 @@ jobs:
         shell: bash
         run: |
           ${{ matrix.cross && 'cross' || 'cargo' }} build \
-            -p watchexec-cli \
+            -p watcherder-cli \
             --release --locked \
             --target ${{ matrix.target }}
 
@@ -211,7 +211,7 @@ jobs:
           set -euxo pipefail
           ext=""
           [[ "${{ matrix.name }}" == windows-* ]] && ext=".exe"
-          bin="target/${{ matrix.target }}/release/watchexec${ext}"
+          bin="target/${{ matrix.target }}/release/watcherder${ext}"
           objcopy --compress-debug-sections "$bin" || true
 
           mkdir "$dst"
@@ -220,14 +220,14 @@ jobs:
           cp "$bin" "target/release/" # workaround for cargo-deb silliness with targets
 
           cp "$bin" "$dst/"
-          cp -r crates/cli/README.md LICENSE completions doc/{logo.svg,watchexec.1{,.*}} "$dst/"
+          cp -r crates/cli/README.md LICENSE completions doc/{logo.svg,watcherder.1{,.*}} "$dst/"
 
       - name: Archive (tar)
         if: '! startsWith(matrix.name, ''windows-'')'
         run: tar cavf "$dst.tar.xz" "$dst"
       - name: Archive (deb)
         if: startsWith(matrix.name, 'linux-')
-        run: cargo deb -p watchexec-cli --no-build --no-strip --target ${{ matrix.target }} --output "$dst.deb"
+        run: cargo deb -p watcherder-cli --no-build --no-strip --target ${{ matrix.target }} --output "$dst.deb"
       - name: Archive (rpm)
         if: startsWith(matrix.name, 'linux-')
         shell: bash
@@ -246,11 +246,11 @@ jobs:
           name: ${{ matrix.name }}
           retention-days: 1
           path: |
-            watchexec-*.tar.xz
-            watchexec-*.tar.zst
-            watchexec-*.deb
-            watchexec-*.rpm
-            watchexec-*.zip
+            watcherder-*.tar.xz
+            watcherder-*.tar.zst
+            watcherder-*.deb
+            watcherder-*.rpm
+            watcherder-*.zip
 
   upload:
     needs: [build, info]
@@ -274,18 +274,18 @@ jobs:
         run: |
           jq -ncf .github/workflows/dist-manifest.jq \
             --arg version "${{ needs.info.outputs.cli_version }}" \
-            --arg files "$(ls watchexec-*)" \
+            --arg files "$(ls watcherder-*)" \
             > dist-manifest.json
 
       - name: Bulk checksums
         run: |
-          b3sum watchexec-* | tee B3SUMS
-          sha512sum watchexec-* | tee SHA512SUMS
-          sha256sum watchexec-* | tee SHA256SUMS
+          b3sum watcherder-* | tee B3SUMS
+          sha512sum watcherder-* | tee SHA512SUMS
+          sha256sum watcherder-* | tee SHA256SUMS
 
       - name: File checksums
         run: |
-          for file in watchexec-*; do
+          for file in watcherder-*; do
             b3sum --no-names $file > "$file.b3"
             sha256sum $file | cut -d ' ' -f1 > "$file.sha256"
             sha512sum $file | cut -d ' ' -f1 > "$file.sha512"
@@ -298,11 +298,11 @@ jobs:
           append_body: true
           files: |
             dist-manifest.json
-            watchexec-*.tar.xz
-            watchexec-*.tar.zst
-            watchexec-*.deb
-            watchexec-*.rpm
-            watchexec-*.zip
+            watcherder-*.tar.xz
+            watcherder-*.tar.zst
+            watcherder-*.deb
+            watcherder-*.rpm
+            watcherder-*.zip
             *SUMS
             *.b3
             *.sha*

@@ -1,10 +1,12 @@
-//! A path-only Watchexec filterer based on globsets.
+//! A path-only Watcherder filterer based on globsets.
 //!
-//! This filterer mimics the behavior of the `watchexec` v1 filter, but does not match it exactly,
-//! due to differing internals. It is used as the default filterer in Watchexec CLI currently.
+//! This filterer mimics the behavior of the `watcherder` v1 filter, but does not match it exactly,
+//! due to differing internals. It is used as the default filterer in Watcherder CLI currently.
 
-#![doc(html_favicon_url = "https://watchexec.github.io/logo:watchexec.svg")]
-#![doc(html_logo_url = "https://watchexec.github.io/logo:watchexec.svg")]
+#![doc(
+	html_favicon_url = "https://raw.githubusercontent.com/oneschema/watcherder/main/doc/logo.svg"
+)]
+#![doc(html_logo_url = "https://raw.githubusercontent.com/oneschema/watcherder/main/doc/logo.svg")]
 #![warn(clippy::unwrap_used, missing_docs)]
 #![cfg_attr(not(test), warn(unused_crate_dependencies))]
 #![deny(rust_2018_idioms)]
@@ -16,18 +18,18 @@ use std::{
 };
 
 use ignore::gitignore::{Gitignore, GitignoreBuilder};
-use ignore_files::{Error, IgnoreFile, IgnoreFilter};
 use normalize_path::NormalizePath;
 use tracing::{debug, trace, trace_span};
-use watchexec::{error::RuntimeError, filter::Filterer};
-use watchexec_events::{Event, FileType, Priority, Tag};
-use watchexec_filterer_ignore::IgnoreFilterer;
+use watcherder::{error::RuntimeError, filter::Filterer};
+use watcherder_events::{Event, FileType, Priority, Tag};
+use watcherder_filterer_ignore::IgnoreFilterer;
+use watcherder_ignore_files::{Error, IgnoreFile, IgnoreFilter};
 
 fn simplify_path(path: &Path) -> PathBuf {
 	dunce::simplified(path).normalize()
 }
 
-/// A simple filterer in the style of the watchexec v1.17 filter.
+/// A simple filterer in the style of the watcherder v1.17 filter.
 ///
 /// Its source-directory check uses ignore files and ignore globs only. Positive filters, extension
 /// filters, and the exact-path whitelist remain event-only so they cannot prune directories which
@@ -267,7 +269,7 @@ impl Filterer for GlobsetFilterer {
 						return true;
 					}
 
-					// Watchexec 1.x bug, TODO remove at 2.0
+					// Watcherder 1.x bug, TODO remove at 2.0
 					#[cfg(unix)]
 					if let Ok(based) = path.strip_prefix(&self.origin) {
 						let rebased = {

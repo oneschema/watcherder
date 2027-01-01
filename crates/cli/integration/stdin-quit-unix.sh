@@ -2,6 +2,6 @@
 
 set -euxo pipefail
 
-watchexec=${WATCHEXEC_BIN:-watchexec}
+watcherder=${WATCHERDER_BIN:-watcherder}
 
-timeout -s9 30s sh -c "sleep 10 | $watchexec --stdin-quit echo"
+timeout -s9 30s sh -c "sleep 10 | $watcherder --backend notify --stdin-quit echo"
